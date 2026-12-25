@@ -1,0 +1,10 @@
+---
+import AuthShell from './AuthShell.astro'
+import {translator,type Lang} from '../data/project'
+const {view,lang}=Astro.props as {view:'account'|'login';lang:Lang}
+const t=translator(lang)
+---
+{view==='login'?<AuthShell lang={lang}><div data-member="login" aria-live="polite">{t('Checking session…','Memeriksa sesi…')}</div></AuthShell>:<section data-member="account" aria-live="polite">{t('Loading account…','Memuat akun…')}</section>}
+<script>
+ import '../data/member'
+</script>

@@ -1,0 +1,77 @@
+---
+import ArrowRight from '@lucide/astro/icons/arrow-right'
+import { translator, type Lang } from '../data/project'
+import { hostsEntries } from '../data/network'
+interface Props { lang: Lang; portal?: boolean; local?: boolean }
+const {lang, portal = false, local = false} = Astro.props
+const t = translator(lang)
+---
+<div class="net-tool" data-net-tool data-local={String(local)} data-portal={String(portal)}>
+  <form class="net-form" novalidate hidden>
+    <label>{t('Server IPv4 address','Alamat IPv4 server')}<input required type="text" name="ip" inputmode="decimal" placeholder="192.168.1.25" autocomplete="off" spellcheck="false" aria-describedby="net-message" /></label>
+    {portal && <label class="port">HTTP port<input type="text" name="port" inputmode="numeric" value="80" autocomplete="off" aria-describedby="net-message"/></label>}
+    <button type="submit" class="button">{portal ? t('Create portal link','Buat tautan portal') : t('Generate entries','Buat entri hosts')} <ArrowRight size={16}/></button>
+  </form>
+  <p class="form-message" id="net-message" role="status"></p>
+  <div class="net-result" hidden>
+    {portal ? <a class="text-link portal-link">{t('Open server downloads','Buka unduhan server')} <ArrowRight size={16}/></a> :
+      <><pre tabindex="0"><code></code></pre><button type="button" class="secondary copy">{t('Copy eight entries','Salin delapan entri')}</button></>}
+  </div>
+  <noscript>{portal ? <p>{t('Open this address in your browser, replacing IP and PORT with the server details.','Buka alamat ini di browser. Ganti IP dan PORT dengan alamat server.')} <code>http://IP:PORT/downloads</code></p> : <><p>{t('Replace SERVER_IP on all eight lines with the server address.','Ganti SERVER_IP pada kedelapan baris dengan alamat server.')}</p><pre>{hostsEntries('SERVER_IP')}</pre></>}</noscript>
+</div>
+<script>
+  import { ipv4Error, hostsEntries } from '../data/network'
+  import { translator } from '../data/project'
+  const t = translator(document.documentElement.lang === 'id' ? 'id' : 'en')
+  for (const tool of document.querySelectorAll<HTMLElement>('[data-net-tool]')) {
+    const form = tool.querySelector('form')!
+    const ip = form.elements.namedItem('ip') as HTMLInputElement
+    const port = form.elements.namedItem('port') as HTMLInputElement | null
+    const message = tool.querySelector<HTMLElement>('.form-message')!
+    const result = tool.querySelector<HTMLElement>('.net-result')!
+    const output = result.querySelector('code')
+    const link = result.querySelector<HTMLAnchorElement>('.portal-link')
+    form.hidden = false
+    form.addEventListener('input', () => {
+      result.hidden = true
+      message.textContent = ''
+      ip.removeAttribute('aria-invalid')
+      port?.removeAttribute('aria-invalid')
+    })
+    form.addEventListener('submit', event => {
+      event.preventDefault()
+      const address = ip.value.trim()
+      const error = ipv4Error(address, tool.dataset.local === 'true')
+      if (error) {
+        ip.setAttribute('aria-invalid','true')
+        message.textContent = error === 'local' ? t('Use the host’s LAN address. A 127 address points to your own PC.','Gunakan IP LAN host. Alamat 127 mengarah ke PC kamu sendiri.') : t('Enter a valid host IPv4 address, for example 192.168.1.25.','Isi alamat IPv4 host yang valid, misalnya 192.168.1.25.')
+        ip.focus()
+        return
+      }
+      if (port && (!/^\d{1,5}$/.test(port.value) || +port.value < 1 || +port.value > 65535)) {
+        message.textContent = t('Enter a port from 1 to 65535.','Masukkan port antara 1 dan 65535.')
+        port.setAttribute('aria-invalid','true')
+        port.focus()
+        return
+      }
+      if (link && port) link.href = 'http://' + address + ':' + Number(port.value) + '/downloads'
+      if (output) output.textContent = hostsEntries(address)
+      result.hidden = false
+      message.textContent = link ? t('Your download link is ready.','Tautan unduhan siap.') : t('Eight hosts entries are ready.','Delapan entri hosts siap.')
+    })
+    result.querySelector('.copy')?.addEventListener('click', async () => {
+      if (!output) return
+      try {
+        await navigator.clipboard.writeText(output.textContent || '')
+        message.textContent = t('Copied to clipboard.','Disalin ke clipboard.')
+      } catch {
+        const range = document.createRange()
+        range.selectNodeContents(output)
+        const selection = window.getSelection()
+        selection?.removeAllRanges()
+        selection?.addRange(range)
+        message.textContent = t('Text selected. Use your device’s Copy command.','Teks terpilih. Gunakan perintah Salin di perangkat.')
+      }
+    })
+  }
+</script>

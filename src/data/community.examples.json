@@ -1,0 +1,1053 @@
+{
+  "leaderboards": {
+    "items": [
+      {
+        "metric": "active",
+        "name": "Nadia",
+        "value": 24
+      },
+      {
+        "metric": "active",
+        "name": "Damar",
+        "value": 21
+      },
+      {
+        "metric": "active",
+        "name": "Sari",
+        "value": 16
+      },
+      {
+        "metric": "goals",
+        "name": "Damar",
+        "value": 39
+      },
+      {
+        "metric": "goals",
+        "name": "Nadia",
+        "value": 32
+      },
+      {
+        "metric": "goals",
+        "name": "Sari",
+        "value": 26
+      },
+      {
+        "metric": "defence",
+        "name": "Sari",
+        "value": 0.7
+      },
+      {
+        "metric": "defence",
+        "name": "Raka",
+        "value": 1.1
+      },
+      {
+        "metric": "defence",
+        "name": "Nadia",
+        "value": 1.3
+      },
+      {
+        "metric": "teams",
+        "name": "France",
+        "value": 19
+      },
+      {
+        "metric": "teams",
+        "name": "Argentina",
+        "value": 15
+      },
+      {
+        "metric": "teams",
+        "name": "Portugal",
+        "value": 11
+      },
+      {
+        "metric": "scorers",
+        "name": "A. Griezmann",
+        "value": 16,
+        "detail": "France"
+      },
+      {
+        "metric": "scorers",
+        "name": "L. Messi",
+        "value": 13,
+        "detail": "Argentina"
+      },
+      {
+        "metric": "scorers",
+        "name": "C. Ronaldo",
+        "value": 10,
+        "detail": "Portugal"
+      },
+      {
+        "metric": "assists",
+        "name": "L. Messi",
+        "value": 10,
+        "detail": "Argentina"
+      },
+      {
+        "metric": "assists",
+        "name": "A. Griezmann",
+        "value": 8,
+        "detail": "France"
+      },
+      {
+        "metric": "assists",
+        "name": "Neymar",
+        "value": 6,
+        "detail": "Brazil"
+      },
+      {
+        "metric": "active",
+        "name": "Bima",
+        "value": 15
+      },
+      {
+        "metric": "active",
+        "name": "Yusuf",
+        "value": 14
+      },
+      {
+        "metric": "active",
+        "name": "Intan",
+        "value": 12
+      },
+      {
+        "metric": "goals",
+        "name": "Raka",
+        "value": 22
+      },
+      {
+        "metric": "goals",
+        "name": "Bima",
+        "value": 19
+      },
+      {
+        "metric": "goals",
+        "name": "Intan",
+        "value": 14
+      },
+      {
+        "metric": "defence",
+        "name": "Damar",
+        "value": 1.4
+      },
+      {
+        "metric": "defence",
+        "name": "Bima",
+        "value": 1.5
+      },
+      {
+        "metric": "defence",
+        "name": "Intan",
+        "value": 1.7
+      },
+      {
+        "metric": "teams",
+        "name": "Spain",
+        "value": 9
+      },
+      {
+        "metric": "teams",
+        "name": "Brazil",
+        "value": 8
+      },
+      {
+        "metric": "teams",
+        "name": "Italy",
+        "value": 6
+      },
+      {
+        "metric": "scorers",
+        "name": "Neymar",
+        "value": 9,
+        "detail": "Brazil"
+      },
+      {
+        "metric": "scorers",
+        "name": "K. Mbappé",
+        "value": 8
+      },
+      {
+        "metric": "scorers",
+        "name": "S. Agüero",
+        "value": 7
+      },
+      {
+        "metric": "assists",
+        "name": "C. Ronaldo",
+        "value": 5,
+        "detail": "Portugal"
+      },
+      {
+        "metric": "assists",
+        "name": "K. Mbappé",
+        "value": 4
+      },
+      {
+        "metric": "assists",
+        "name": "S. Agüero",
+        "value": 3
+      }
+    ]
+  },
+  "results": {
+    "items": [
+      {
+        "playedAt": "2026-12-18T13:15:00Z",
+        "mode": "Friendly Match Lobby",
+        "home": "Kemang Football Collective",
+        "away": "Merdeka XI",
+        "score": [
+          2,
+          2
+        ],
+        "penalties": [
+          5,
+          4
+        ],
+        "status": "final",
+        "homeTeam": "France",
+        "awayTeam": "Portugal",
+        "id": "match-1",
+        "homeId": "kemang-football-collective",
+        "awayId": "merdeka-xi",
+        "modeId": "friendly-match-lobby"
+      },
+      {
+        "playedAt": "2026-12-18T12:03:00Z",
+        "mode": "Online Divisions",
+        "home": "Bima",
+        "away": "Damar",
+        "score": [
+          1,
+          1
+        ],
+        "status": "final",
+        "homeTeam": "Argentina",
+        "awayTeam": "France",
+        "id": "match-2",
+        "homeId": "bima",
+        "awayId": "damar",
+        "modeId": "online-divisions",
+        "division": 1
+      },
+      {
+        "playedAt": "2026-12-17T14:42:00Z",
+        "mode": "Quick Match",
+        "home": "Raka",
+        "away": "Nadia",
+        "score": [
+          0,
+          1
+        ],
+        "status": "interrupted",
+        "homeTeam": "Brazil",
+        "awayTeam": "Spain",
+        "id": "match-3",
+        "homeId": "raka",
+        "awayId": "nadia",
+        "modeId": "quick-match"
+      },
+      {
+        "playedAt": "2026-12-16T11:30:00Z",
+        "mode": "PES LEAGUE",
+        "home": "Yusuf",
+        "away": "Sari",
+        "score": [
+          3,
+          1
+        ],
+        "status": "final",
+        "homeTeam": "Italy",
+        "awayTeam": "Portugal",
+        "id": "match-4",
+        "homeId": "yusuf",
+        "awayId": "sari",
+        "modeId": "pes-league"
+      },
+      {
+        "playedAt": "2026-12-15T15:15:00Z",
+        "mode": "Quick Match",
+        "home": "Intan",
+        "away": "Nadia",
+        "score": [
+          3,
+          2
+        ],
+        "status": "final",
+        "homeTeam": "Spain",
+        "awayTeam": "Argentina",
+        "id": "match-5",
+        "homeId": "intan",
+        "awayId": "nadia",
+        "modeId": "quick-match"
+      },
+      {
+        "playedAt": "2026-12-15T12:00:00Z",
+        "mode": "Friendly Match Lobby",
+        "home": "Damar",
+        "away": "Yusuf",
+        "score": [
+          0,
+          0
+        ],
+        "status": "final",
+        "homeTeam": "France",
+        "awayTeam": "Brazil",
+        "id": "match-6",
+        "homeId": "damar",
+        "awayId": "yusuf",
+        "modeId": "friendly-match-lobby"
+      },
+      {
+        "home": "Nadia",
+        "away": "Raka",
+        "score": [
+          3,
+          0
+        ],
+        "id": "cup-0",
+        "mode": "Online Competition",
+        "modeId": "online-competition",
+        "homeId": "nadia",
+        "awayId": "raka",
+        "status": "final",
+        "playedAt": "2026-12-14T12:00:00Z",
+        "goals": [
+          {
+            "player": "Benzema",
+            "minute": 12,
+            "assist": "Bale"
+          }
+        ]
+      },
+      {
+        "home": "Nadia",
+        "away": "Damar",
+        "score": [
+          2,
+          1
+        ],
+        "id": "cup-1",
+        "mode": "Online Competition",
+        "modeId": "online-competition",
+        "homeId": "nadia",
+        "awayId": "damar",
+        "status": "final",
+        "playedAt": "2026-12-14T12:00:00Z",
+        "goals": [
+          {
+            "player": "Benzema",
+            "minute": 12,
+            "assist": "Bale"
+          }
+        ]
+      },
+      {
+        "home": "Sari",
+        "away": "Yusuf",
+        "score": [
+          0,
+          1
+        ],
+        "id": "cup-2",
+        "mode": "Online Competition",
+        "modeId": "online-competition",
+        "homeId": "sari",
+        "awayId": "yusuf",
+        "status": "final",
+        "playedAt": "2026-12-14T12:00:00Z",
+        "goals": [
+          {
+            "player": "Benzema",
+            "minute": 12,
+            "assist": "Bale"
+          }
+        ]
+      },
+      {
+        "id": "opening-final",
+        "home": "Nadia",
+        "away": "Sari",
+        "homeId": "nadia",
+        "awayId": "sari",
+        "playedAt": "2026-12-05T14:30:00Z",
+        "mode": "Online Competition",
+        "modeId": "online-competition",
+        "status": "final",
+        "score": [
+          1,
+          1
+        ],
+        "penalties": [
+          5,
+          4
+        ]
+      }
+    ]
+  },
+  "live": {
+    "items": [
+      {
+        "mode": "Online Divisions",
+        "home": "Sari",
+        "away": "Damar",
+        "score": [
+          0,
+          1
+        ],
+        "minute": 67,
+        "id": "match-7",
+        "homeId": "sari",
+        "awayId": "damar",
+        "modeId": "online-divisions",
+        "division": 1
+      },
+      {
+        "mode": "Quick Match",
+        "home": "Nadia",
+        "away": "Yusuf",
+        "id": "match-8",
+        "homeId": "nadia",
+        "awayId": "yusuf",
+        "modeId": "quick-match"
+      }
+    ]
+  },
+  "lobbies": {
+    "items": [
+      {
+        "name": "Jakarta Friendlies",
+        "mode": "Friendly Match Lobby",
+        "players": 1,
+        "capacity": 2,
+        "id": "room-0",
+        "modeId": "friendly-match-lobby",
+        "server": "Revived",
+        "lobby": "Friendly 1",
+        "block": "01"
+      },
+      {
+        "name": "Rematch Room",
+        "mode": "Friendly Match Lobby",
+        "players": 2,
+        "capacity": 2,
+        "id": "room-1",
+        "modeId": "friendly-match-lobby",
+        "server": "Revived",
+        "lobby": "Friendly 1",
+        "block": "01"
+      },
+      {
+        "name": "Private Training",
+        "mode": "Online Co-op",
+        "players": 1,
+        "capacity": 3,
+        "locked": true,
+        "id": "room-2",
+        "modeId": "online-co-op",
+        "server": "Revived",
+        "lobby": "Co-op 1",
+        "block": "01"
+      },
+      {
+        "id": "eleven",
+        "name": "Friday Mix",
+        "mode": "Team Play Lobby",
+        "modeId": "team-play-lobby",
+        "players": 3,
+        "capacity": 22,
+        "server": "Revived",
+        "lobby": "Team Play 1",
+        "block": "02",
+        "sides": [
+          {
+            "name": "Home",
+            "positions": [
+              {
+                "position": "GK",
+                "user": "Nadia"
+              },
+              {
+                "position": "RB",
+                "user": "Damar"
+              },
+              {
+                "position": "CB"
+              },
+              {
+                "position": "CB"
+              },
+              {
+                "position": "LB"
+              },
+              {
+                "position": "DM"
+              },
+              {
+                "position": "CM"
+              },
+              {
+                "position": "AM"
+              },
+              {
+                "position": "RW"
+              },
+              {
+                "position": "CF"
+              },
+              {
+                "position": "LW"
+              }
+            ]
+          },
+          {
+            "name": "Away",
+            "positions": [
+              {
+                "position": "GK",
+                "user": "Sari"
+              },
+              {
+                "position": "RB"
+              },
+              {
+                "position": "CB"
+              },
+              {
+                "position": "CB"
+              },
+              {
+                "position": "LB"
+              },
+              {
+                "position": "DM"
+              },
+              {
+                "position": "CM"
+              },
+              {
+                "position": "AM"
+              },
+              {
+                "position": "RW"
+              },
+              {
+                "position": "CF"
+              },
+              {
+                "position": "LW"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "rankings": {
+    "items": [
+      {
+        "rank": 1,
+        "player": "Kemang Football Collective",
+        "division": 1,
+        "points": 25,
+        "rating": 848,
+        "id": "kemang-football-collective",
+        "modeId": "online-divisions",
+        "wins": 8,
+        "draws": 2,
+        "losses": 1
+      },
+      {
+        "rank": 2,
+        "player": "Merdeka XI",
+        "division": 1,
+        "points": 23,
+        "rating": 812,
+        "id": "merdeka-xi",
+        "modeId": "online-divisions",
+        "wins": 8,
+        "draws": 2,
+        "losses": 1
+      },
+      {
+        "rank": 3,
+        "player": "Nadia",
+        "division": 2,
+        "points": 19,
+        "rating": 735,
+        "id": "nadia",
+        "modeId": "online-divisions",
+        "wins": 8,
+        "draws": 2,
+        "losses": 1
+      },
+      {
+        "rank": 4,
+        "player": "Damar",
+        "division": 1,
+        "points": 21,
+        "rating": 702,
+        "id": "damar",
+        "modeId": "online-divisions",
+        "wins": 8,
+        "draws": 2,
+        "losses": 1
+      },
+      {
+        "id": "raka",
+        "modeId": "pes-league",
+        "rank": 1,
+        "player": "Raka",
+        "division": 1,
+        "points": 12,
+        "rating": 705,
+        "wins": 4,
+        "draws": 0,
+        "losses": 2
+      },
+      {
+        "id": "yusuf",
+        "modeId": "pes-league",
+        "rank": 2,
+        "player": "Yusuf",
+        "division": 1,
+        "points": 12,
+        "rating": 705,
+        "wins": 4,
+        "draws": 0,
+        "losses": 2
+      },
+      {
+        "id": "sari",
+        "modeId": "pes-league",
+        "rank": 3,
+        "player": "Sari",
+        "division": 1,
+        "points": 12,
+        "rating": 705,
+        "wins": 4,
+        "draws": 0,
+        "losses": 2
+      },
+      {
+        "id": "intan",
+        "modeId": "pes-league",
+        "rank": 4,
+        "player": "Intan",
+        "division": 1,
+        "points": 12,
+        "rating": 705,
+        "wins": 4,
+        "draws": 0,
+        "losses": 2
+      },
+      {
+        "id": "bima",
+        "modeId": "pes-league",
+        "rank": 5,
+        "player": "Bima",
+        "division": 1,
+        "points": 12,
+        "rating": 705,
+        "wins": 4,
+        "draws": 0,
+        "losses": 2
+      }
+    ]
+  },
+  "competitions": {
+    "items": [
+      {
+        "name": "Revived Community Cup",
+        "startsAt": "2026-12-18T14:00:00Z",
+        "status": "in_progress",
+        "qualifiers": [
+          {
+            "home": "Nadia",
+            "away": "Raka",
+            "score": [
+              3,
+              0
+            ],
+            "id": "cup-0",
+            "startsAt": "2026-12-14T12:00:00Z"
+          }
+        ],
+        "playoffs": [
+          {
+            "round": "Semi-finals",
+            "matches": [
+              {
+                "home": "Nadia",
+                "away": "Damar",
+                "score": [
+                  2,
+                  1
+                ],
+                "id": "cup-1",
+                "startsAt": "2026-12-14T12:00:00Z"
+              },
+              {
+                "home": "Sari",
+                "away": "Yusuf",
+                "score": [
+                  0,
+                  1
+                ],
+                "id": "cup-2",
+                "startsAt": "2026-12-14T12:00:00Z"
+              }
+            ],
+            "title": {
+              "en": "Semi-finals",
+              "id": "Semifinal"
+            }
+          },
+          {
+            "round": "Final",
+            "matches": [
+              {
+                "home": "Nadia",
+                "away": "Yusuf",
+                "startsAt": "2026-12-19T14:00:00Z"
+              }
+            ],
+            "title": {
+              "en": "Final",
+              "id": "Final"
+            }
+          }
+        ],
+        "id": "community-cup",
+        "format": {
+          "en": "1v1 knockout",
+          "id": "Babak gugur 1v1"
+        },
+        "rules": {
+          "en": "Play one-on-one. A tied knockout match goes to extra time and then penalties.",
+          "id": "Main satu lawan satu. Laga babak gugur yang seri dilanjutkan ke perpanjangan waktu, lalu adu penalti."
+        },
+        "participants": [
+          "Nadia",
+          "Raka",
+          "Damar",
+          "Sari",
+          "Yusuf"
+        ],
+        "entryFrom": "2026-12-14T08:00:00Z",
+        "entryUntil": "2026-12-18T14:00:00Z",
+        "phase": {
+          "en": "Semi-finals",
+          "id": "Semifinal"
+        },
+        "nextMatch": "2026-12-19T14:00:00Z",
+        "standings": [
+          {
+            "player": "Nadia",
+            "points": 9,
+            "id": "nadia",
+            "played": 3,
+            "wins": 3,
+            "draws": 0,
+            "losses": 0
+          },
+          {
+            "player": "Damar",
+            "points": 7,
+            "id": "damar",
+            "played": 3,
+            "wins": 2,
+            "draws": 1,
+            "losses": 0
+          }
+        ],
+        "endsAt": "2026-12-19T17:00:00Z",
+        "matchDeadline": "2026-12-19T16:00:00Z",
+        "participantsOnline": 2,
+        "standingsUpdatedAt": "2026-12-18T14:30:00Z",
+        "matchmaking": [
+          {
+            "startsAt": "2026-12-18T14:00:00Z",
+            "endsAt": "2026-12-18T15:45:00Z"
+          },
+          {
+            "startsAt": "2026-12-19T13:45:00Z",
+            "endsAt": "2026-12-19T16:00:00Z"
+          }
+        ],
+        "reporting": {
+          "en": "If a result is missing or disputed, share the event name, both usernames and the match time with the organiser.",
+          "id": "Jika hasil belum muncul atau diperselisihkan, sampaikan nama turnamen, nama kedua pemain, dan waktu laga ke penyelenggara."
+        }
+      },
+      {
+        "name": "December Open",
+        "startsAt": "2026-12-27T13:00:00Z",
+        "status": "open",
+        "id": "december-open",
+        "format": {
+          "en": "1v1 knockout",
+          "id": "Babak gugur 1v1"
+        },
+        "rules": {
+          "en": "Join through Online Competition in PES 2018.",
+          "id": "Masuk melalui Online Competition di PES 2018."
+        },
+        "participants": [],
+        "entryFrom": "2026-12-14T08:00:00Z",
+        "entryUntil": "2026-12-27T13:00:00Z",
+        "endsAt": "2026-12-27T17:00:00Z",
+        "matchDeadline": "2026-12-27T16:40:00Z",
+        "matchmaking": [
+          {
+            "startsAt": "2026-12-27T13:00:00Z",
+            "endsAt": "2026-12-27T14:30:00Z"
+          },
+          {
+            "startsAt": "2026-12-27T15:00:00Z",
+            "endsAt": "2026-12-27T16:40:00Z"
+          }
+        ]
+      },
+      {
+        "id": "opening-cup",
+        "name": "Opening Cup",
+        "startsAt": "2026-12-05T12:00:00Z",
+        "status": "completed",
+        "participants": [
+          "Nadia",
+          "Sari"
+        ],
+        "endsAt": "2026-12-05T16:00:00Z",
+        "matchDeadline": "2026-12-05T15:00:00Z",
+        "format": {
+          "en": "1v1 knockout",
+          "id": "Babak gugur 1v1"
+        },
+        "winner": "Nadia",
+        "matchmaking": [
+          {
+            "startsAt": "2026-12-05T12:00:00Z",
+            "endsAt": "2026-12-05T15:00:00Z"
+          }
+        ],
+        "playoffs": [
+          {
+            "round": "Final",
+            "matches": [
+              {
+                "id": "opening-final",
+                "home": "Nadia",
+                "away": "Sari",
+                "homeId": "nadia",
+                "awayId": "sari",
+                "startsAt": "2026-12-05T14:30:00Z",
+                "score": [
+                  1,
+                  1
+                ],
+                "penalties": [
+                  5,
+                  4
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "modes": {
+    "items": [
+      {
+        "id": "friendly-match-lobby"
+      },
+      {
+        "id": "quick-match"
+      },
+      {
+        "id": "online-divisions"
+      },
+      {
+        "id": "online-competition"
+      },
+      {
+        "id": "pes-league"
+      },
+      {
+        "id": "online-co-op"
+      },
+      {
+        "id": "team-play-lobby"
+      }
+    ]
+  },
+  "clans": {
+    "items": [
+      {
+        "id": "nusantara",
+        "name": "Nusantara FC",
+        "members": [
+          "Nadia",
+          "Damar",
+          "Sari"
+        ],
+        "room": "room-2"
+      }
+    ]
+  },
+  "news": {
+    "items": [
+      {
+        "id": "semifinals",
+        "category": "event",
+        "title": {
+          "en": "Community Cup semi-finals",
+          "id": "Semifinal Community Cup"
+        },
+        "summary": {
+          "en": "See the pairings and confirmed scores.",
+          "id": "Lihat pasangan semifinal dan skor yang sudah dikonfirmasi."
+        },
+        "body": {
+          "en": "See the pairings and confirmed scores. Open the corresponding menu in PES 2018 for the next step.",
+          "id": "Lihat pasangan semifinal dan skor yang sudah dikonfirmasi. Buka menu terkait di PES 2018 untuk melanjutkan."
+        },
+        "at": "2026-12-18T08:00:00Z",
+        "event": "community-cup"
+      },
+      {
+        "id": "maintenance-window",
+        "category": "maintenance",
+        "title": {
+          "en": "Scheduled server maintenance",
+          "id": "Jadwal pemeliharaan server"
+        },
+        "summary": {
+          "en": "Room creation pauses during the service window.",
+          "id": "Pembuatan room dijeda selama pemeliharaan."
+        },
+        "body": {
+          "en": "Room creation pauses during the service window. Open the corresponding menu in PES 2018 for the next step.",
+          "id": "Pembuatan room dijeda selama pemeliharaan. Buka menu terkait di PES 2018 untuk melanjutkan."
+        },
+        "at": "2026-12-18T08:00:00Z",
+        "expires": "2026-12-19T00:00:00Z",
+        "priority": 1
+      },
+      {
+        "id": "squad-update",
+        "category": "data",
+        "title": {
+          "en": "Squad update release notes",
+          "id": "Catatan pembaruan skuad"
+        },
+        "summary": {
+          "en": "Review compatibility before installing the optional database update.",
+          "id": "Periksa kompatibilitas sebelum memasang pembaruan data opsional."
+        },
+        "body": {
+          "en": "Review compatibility before installing the optional database update. Open the corresponding menu in PES 2018 for the next step.",
+          "id": "Periksa kompatibilitas sebelum memasang pembaruan data opsional. Buka menu terkait di PES 2018 untuk melanjutkan."
+        },
+        "at": "2026-12-18T08:00:00Z",
+        "pack": "update"
+      },
+      {
+        "id": "first-match",
+        "category": "announcement",
+        "title": {
+          "en": "Your first friendly",
+          "id": "Laga persahabatan pertama"
+        },
+        "summary": {
+          "en": "Meet in the same lobby and block to start a friendly.",
+          "id": "Pilih lobi dan blok yang sama untuk memulai laga."
+        },
+        "body": {
+          "en": "Meet in the same lobby and block to start a friendly. Open the corresponding menu in PES 2018 for the next step.",
+          "id": "Pilih lobi dan blok yang sama untuk memulai laga. Buka menu terkait di PES 2018 untuk melanjutkan."
+        },
+        "at": "2026-12-18T08:00:00Z"
+      }
+    ]
+  },
+  "downloads": {
+    "items": [
+      {
+        "id": "windows",
+        "version": "1.0-preview",
+        "at": "2026-12-17T08:00:00Z",
+        "source": "Revived",
+        "credit": "Revived",
+        "requires": "PC · 1.05.00 · DP 4.00",
+        "notes": {
+          "en": "Example configuration for the Revived game domains.",
+          "id": "Contoh konfigurasi domain game Revived."
+        },
+        "steps": {
+          "en": "Close PES 2018. Follow the tool’s prompts, then open the game.",
+          "id": "Tutup PES 2018. Ikuti petunjuk alat, lalu buka game."
+        },
+        "restore": {
+          "en": "Use the restore procedure supplied with the same tool release.",
+          "id": "Gunakan prosedur pemulihan dari rilis alat yang sama."
+        },
+        "admin": true,
+        "server": "Revived (preview)"
+      },
+      {
+        "id": "base",
+        "version": "1.0-preview",
+        "at": "2026-12-17T08:00:00Z",
+        "source": "SmokePatch",
+        "credit": "SmokePatch Team",
+        "requires": "PC · 1.05.00 · DP 4.00",
+        "notes": {
+          "en": "Base database and team identities.",
+          "id": "Basis data dan identitas tim."
+        },
+        "steps": {
+          "en": "Install the compatible base pack first.",
+          "id": "Pasang paket dasar yang kompatibel terlebih dahulu."
+        },
+        "restore": {
+          "en": "Restore the game data backup made before installation.",
+          "id": "Pulihkan cadangan data game sebelum pemasangan."
+        }
+      },
+      {
+        "id": "update",
+        "version": "1.0-preview",
+        "at": "2026-12-17T08:00:00Z",
+        "source": "Revived",
+        "credit": "Revived",
+        "requires": "X20",
+        "notes": {
+          "en": "Updated squad lists and team identities.",
+          "id": "Pembaruan daftar skuad dan identitas tim."
+        },
+        "steps": {
+          "en": "Back up data, install the required base version, then apply this update.",
+          "id": "Cadangkan data, pasang versi paket dasar yang diperlukan, lalu pasang pembaruan."
+        },
+        "restore": {
+          "en": "Restore your pre-update backup.",
+          "id": "Pulihkan cadangan sebelum pembaruan."
+        }
+      }
+    ]
+  },
+  "status": {
+    "items": [
+      {
+        "state": "online",
+        "checkedAt": "2026-12-18T16:00:00Z",
+        "onlinePlayers": 14,
+        "divisionsPlayers": 4
+      }
+    ]
+  }
+}

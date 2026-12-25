@@ -1,0 +1,48 @@
+---
+import {url,translator,type Lang} from '../data/project'
+import { ArrowRight } from '@lucide/astro'
+const {lang}=Astro.props as {lang:Lang}
+const t=translator(lang)
+const steps=[
+  {title:t('Check your game','Periksa versi game'),copy:t('Open PES 2018 on PC and check Patch 1.05.00 and Data Pack 4.00 before connecting.','Buka PES 2018 di PC dan periksa Patch 1.05.00 serta Data Pack 4.00 sebelum menghubungkan.'),page:'join' as const,anchor:'',label:t('Connection requirements','Persyaratan koneksi')},
+  {title:t('Set up the connection','Siapkan koneksi'),copy:t('Close PES 2018. Follow the instructions supplied with your server’s Windows connection tool, or use Manual setup. Keep the restore instructions handy.','Tutup PES 2018. Ikuti petunjuk alat koneksi Windows dari server, atau gunakan Pengaturan manual. Simpan petunjuk pemulihan.'),page:'join' as const,anchor:'#manual',label:t('Manual setup','Pengaturan manual')},
+  {title:t('Find a room','Cari room'),copy:t('Start the game and open Friendly Match Lobby. Select the same lobby and block as your opponent.','Jalankan game dan buka Friendly Match Lobby. Pilih lobi dan blok yang sama dengan lawanmu.'),page:'matches' as const,anchor:'?tab=lobbies',label:t('Browse rooms','Lihat room')}
+]
+---
+<button type="button" class="secondary" data-setup-open>{t('Quick setup guide','Panduan singkat')} <ArrowRight size={16}/></button>
+<dialog class="explorer-dialog setup-dialog" data-setup aria-labelledby="setup-heading">
+  <header><h2 id="setup-heading">{t('Connect & Play','Hubungkan & Main')}</h2><form method="dialog"><button aria-label={t('Close','Tutup')}>×</button></form></header>
+  <div class="setup-content">
+    <ol class="setup-steps">{steps.map((s,i)=><li><button type="button" data-step={i} aria-current={i===0?'step':undefined}>{i+1}. {s.title}</button></li>)}</ol>
+    {steps.map((s,i)=><section hidden={i!==0} data-step-panel={i}><h3>{s.title}</h3><p>{s.copy}</p><a class="text-link" href={url(lang,s.page)+s.anchor}>{s.label} ↗</a></section>)}
+    <div class="setup-actions"><button type="button" class="secondary" data-step-prev disabled>{t('Back','Kembali')}</button><button type="button" class="button" data-step-next>{t('Next','Berikutnya')}</button></div>
+  </div>
+</dialog>
+<script>
+  const dialog=document.querySelector<HTMLDialogElement>('[data-setup]')!
+  const opener=document.querySelector<HTMLButtonElement>('[data-setup-open]')!
+  const next=dialog.querySelector<HTMLButtonElement>('[data-step-next]')!
+  const prev=dialog.querySelector<HTMLButtonElement>('[data-step-prev]')!
+  const buttons=[...dialog.querySelectorAll<HTMLButtonElement>('[data-step]')]
+  const panels=[...dialog.querySelectorAll<HTMLElement>('[data-step-panel]')]
+  let step=0
+  function setStep(i:number){
+    step=i
+    panels.forEach((panel,j)=>panel.hidden=j!==i)
+    buttons.forEach((button,j)=>{if(j===i)button.setAttribute('aria-current','step');else button.removeAttribute('aria-current')})
+    prev.disabled=i===0
+    next.disabled=i===panels.length-1
+    buttons[i].focus()
+  }
+  opener.addEventListener('click',()=>{dialog.showModal();setStep(0)})
+  dialog.addEventListener('close',()=>opener.focus())
+  dialog.addEventListener('click',e=>{
+    if(e.target instanceof Element&&e.target.closest('a')){
+      if(e.target.closest('a')?.hash==='#manual')document.querySelector<HTMLDetailsElement>('#manual')!.open=true
+      dialog.close()
+    }
+  })
+  buttons.forEach((button,i)=>button.addEventListener('click',()=>setStep(i)))
+  prev.addEventListener('click',()=>setStep(step-1))
+  next.addEventListener('click',()=>setStep(step+1))
+</script>

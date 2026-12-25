@@ -1,0 +1,227 @@
+.tournament-card {
+  min-height: 112px;
+  margin-bottom: 10px;
+  padding: 16px 20px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-left: 4px solid #31594e;
+}
+
+.tournament-card:hover {
+  background: #e7eee5;
+}
+
+.tournament-card strong {
+  font: italic 800 32px/1.05 var(--display);
+  text-transform: uppercase;
+  margin: 5px 0;
+}
+
+.tournament-card-side {
+  text-align: right;
+  display: grid;
+  gap: 3px;
+}
+
+.cup-header {
+  margin-top: 12px;
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(280px, 2fr);
+  background: #101c25;
+  border-bottom: 4px solid var(--lime);
+  color: white;
+}
+
+.cup-title {
+  padding: clamp(24px, 4vw, 56px);
+  background: linear-gradient(90deg, #0c1c21f0, #0c1c2166), var(--cup-photo) center var(--cup-position, 50%) / cover;
+}
+
+.cup-title h2 {
+  font: italic 800 clamp(38px, 5vw, 66px)/.96 var(--display);
+  margin: 10px 0 14px;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+
+.cup-title > small, .cup-window strong {
+  color: var(--lime);
+  text-transform: uppercase;
+  letter-spacing: .05em;
+}
+
+.cup-title p, .cup-window p {
+  margin: 8px 0;
+}
+
+.cup-title .action {
+  margin-top: 14px;
+}
+
+.cup-window {
+  padding: 24px;
+  border-left: 1px solid #40545b;
+  display: grid;
+  align-content: center;
+  gap: 13px;
+}
+
+.cup-window strong {
+  font: italic 800 27px/1 var(--display);
+}
+
+.cup-window > small, .cup-window time, .cup-countdown small {
+  color: #cfdbd9;
+}
+
+.cup-countdown {
+  margin-top: 12px;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+  text-align: center;
+}
+
+.cup-countdown span {
+  display: grid;
+  padding: 7px 2px;
+  background: #243b42;
+}
+
+.cup-countdown b {
+  color: var(--lime);
+  font: 700 28px/1 var(--display);
+  font-variant-numeric: tabular-nums;
+}
+
+.cup-facts {
+  margin: 12px 0 0;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  border: 1px solid var(--line);
+  background: #fff;
+}
+
+.cup-facts > div {
+  padding: 12px 16px;
+}
+
+.cup-facts > div + div {
+  border-left: 1px solid var(--line);
+}
+
+.cup-facts dd {
+  margin: 0;
+  font: 700 24px var(--display);
+  overflow-wrap: anywhere;
+}
+
+.cup-overview {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+.cup-overview .portal-group, .cup-bracket .portal-group {
+  margin: 0;
+  background: white;
+  border-top: 3px solid var(--ink);
+  padding: 14px 16px;
+}
+
+.cup-dates {
+  margin: 0;
+}
+
+.cup-dates div, .cup-sessions li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 3px 10px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.cup-dates dd {
+  margin: 0;
+  font-weight: 700;
+}
+
+.cup-sessions {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cup-progress {
+  width: 100%;
+  accent-color: #31594e;
+}
+
+.cup-caption, .cup-fixture time, .cup-fixture small {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.cup-fixture {
+  text-align: center;
+  padding: 8px;
+  border-bottom: 1px solid var(--line);
+  background: #fff;
+}
+
+.cup-fixture:nth-of-type(even) {
+  background: #e9ede7;
+}
+
+.cup-pair {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) auto minmax(0,1fr);
+  align-items: center;
+  gap: 8px;
+  overflow-wrap: anywhere;
+  font-weight: 700;
+}
+
+.cup-pair b {
+  background: var(--ink);
+  color: var(--lime);
+  padding: 4px 8px;
+  font-size: 15px;
+}
+
+.cup-pair a { color: inherit }
+.cup-pair a:focus-visible { outline-color: white }
+
+.cup-table { overflow-x: auto }
+.cup-table table { width: 100%; background: #fff; border-collapse: collapse }
+.cup-table th, .cup-table td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--line) }
+.cup-table thead { background: #e3e8e2 }
+.cup-standings-foot { display: flex; align-items: center; gap: 6px 14px; flex-wrap: wrap; margin-top: 10px }
+.cup-players { display: flex; flex-wrap: wrap; gap: 7px; margin: 0; padding: 0; list-style: none }
+.cup-players li { background: #e3e8e2; padding: 6px 12px }
+.cup-instructions li { margin-bottom: 8px }
+.match-return { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-bottom: 10px }
+
+@media (max-width: 700px) {
+  .cup-header, .cup-overview { grid-template-columns: 1fr }
+  .cup-window { border-left: 0; border-top: 1px solid #40545b }
+  .cup-facts { grid-template-columns: repeat(2, 1fr) }
+  .cup-facts > div { border-bottom: 1px solid var(--line) }
+  .tournament-card { align-items: start; flex-direction: column }
+  .tournament-card-side { text-align: left }
+}
+.portal-competitions [data-cup-stage='in_progress'] { --cup-photo: url('/media/stadium-cup.webp'); --cup-position: 60%; }
+.portal-competitions [data-cup-stage='upcoming'] { --cup-photo: url('/media/stadium-warmup.webp'); }
+.portal-competitions [data-cup-stage='completed'] { --cup-photo: url('/media/stadium-archive.webp'); --cup-position: 48%; }
+
+.portal-competitions .tournament-card {
+  color: #fff;
+  background: linear-gradient(90deg, #101f28f2, #101f288c 72%, #101f28c4), var(--cup-photo) center var(--cup-position, 50%) / cover #101f28;
+  border-left-color: var(--lime);
+}
+
+.portal-competitions .tournament-card:hover {
+  background-image: linear-gradient(90deg, #133138ed, #13313880), var(--cup-photo);
+}
+

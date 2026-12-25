@@ -1,0 +1,100 @@
+---
+import ArrowUpRight from '@lucide/astro/icons/arrow-up-right'
+import Community from './Community.astro'
+import Activity from './Activity.astro'
+import Portal from './Portal.astro'
+import { translator, url, type Lang } from '../data/project'
+
+import './bulletin.css'
+const { lang } = Astro.props as {lang: Lang}
+const t = translator(lang)
+const boards = [
+  {title:t('Community players','Pemain komunitas'), tabs:[
+    ['active',t('Most active','Teraktif'),t('Matches played','Jumlah laga')],
+    ['goals',t('Top scorers','Gol terbanyak'),t('Goals scored by user','Gol per pengguna')],
+    ['defence',t('Best defence','Pertahanan'),t('Goals conceded per match','Kebobolan per laga')]]},
+  {title:t('Clubs & footballers','Klub & pesepak bola'), tabs:[
+    ['teams',t('Top teams','Tim teratas'),t('Times selected','Frekuensi dipilih')],
+    ['scorers',t('Scorers','Pencetak gol'),t('Goals by footballer','Gol per pesepak bola')],
+    ['assists',t('Assists','Asis'),t('Assists by footballer','Asis per pesepak bola')]]}
+]
+const shortcuts = [
+  [t('Live rooms','Room aktif'),url(lang,'matches')+'?tab=lobbies'],
+  [t('Live matches','Laga live'),url(lang,'matches')+'?tab=live'],
+  [t('Rankings','Peringkat'),url(lang,'rankings')],
+  [t('Match results','Hasil laga'),url(lang,'matches')+'?tab=results'],
+  [t('News','Berita'),url(lang,'news')],
+  [t('Server status','Status server'),'#server-status']
+]
+---
+<p class="bulletin-demo" hidden>{t('Development preview · sample data','Pratinjau pengembangan · data contoh')}</p>
+<Activity lang={lang}/>
+<div class="bulletin-grid" id="community-results">
+  <Community lang={lang} view="recent"/>
+  {boards.map(board => <section class="board" data-board hidden>
+    <h2>{board.title}</h2>
+    <div class="board-choices" role="group" aria-label={board.title}>
+      {board.tabs.map(([key,title,unit],i) => <button data-metric={key} data-unit={unit} type="button" aria-pressed={i===0}>{title}</button>)}
+    </div>
+    <p class="metric-unit">{board.tabs[0][2]}</p>
+    <div data-standings aria-live="polite"></div>
+  </section>)}
+</div>
+<Portal view="headlines" />
+<nav class="shortcuts" aria-label={t('Quick links','Tautan cepat')}><h2>{t('Quick links','Tautan cepat')}</h2>
+  <div>{shortcuts.map(([label,href])=><a href={href}>{label} <ArrowUpRight size={15}/></a>)}</div>
+</nav>
+<script>
+  import {hasSource, isDemo, readFeed} from '../data/community'
+  import {translator,url} from '../data/project'
+  import {placeholder} from '../data/identity'
+  const t = translator(document.documentElement.lang === 'id' ? 'id' : 'en')
+  async function loadBoards() {
+    if (!hasSource) return
+    if (isDemo) document.querySelector('.bulletin-demo')?.removeAttribute('hidden')
+    const feed = await readFeed('leaderboards')
+    const format = new Intl.NumberFormat(document.documentElement.lang,{maximumFractionDigits:2})
+    for (const panel of document.querySelectorAll<HTMLElement>('[data-board]')) {
+      panel.hidden = false
+      const buttons = [...panel.querySelectorAll<HTMLButtonElement>('button')]
+      const output = panel.querySelector<HTMLElement>('[data-standings]')!
+      function select(button: HTMLButtonElement) {
+        buttons.forEach(b=>b.setAttribute('aria-pressed', String(b === button)))
+        panel.querySelector('.metric-unit')!.textContent = button.dataset.unit!
+        if (feed.kind !== 'ready') {
+          output.textContent = t('Statistics could not be loaded.','Statistik gagal dimuat.')
+          return
+        }
+        const list = document.createElement('ol')
+        for (const entry of feed.rows.filter(r=>r.metric===button.dataset.metric).slice(0,6)) {
+          const row = document.createElement('li')
+          const kind = entry.metric === 'teams' ? 'club' : ['scorers','assists'].includes(entry.metric) ? 'footballer' : 'user'
+          const name = document.createElement('span')
+          name.textContent = entry.name
+          if (kind!=='user') {
+            const a=document.createElement('a')
+            const params=new URLSearchParams({view:kind==='club'?'teams':'footballers',name:entry.name})
+            if(isDemo)params.set('demo',new URLSearchParams(location.search).get('demo')!)
+            a.href=url(document.documentElement.lang==='id'?'id':'en','clubs')+'?'+params
+            a.textContent=entry.name
+            name.replaceChildren(a)
+          }
+          if (entry.detail) {
+            const detail = document.createElement('small')
+            detail.textContent = entry.detail
+            name.append(detail)
+          }
+          const value = document.createElement('b')
+          value.textContent = format.format(entry.value)
+          row.append(placeholder(kind, entry.name),name,value)
+          list.append(row)
+        }
+        if (list.children.length) output.replaceChildren(list)
+        else output.textContent = t('No statistics recorded yet.','Belum ada statistik tercatat.')
+      }
+      buttons.forEach(b=>b.addEventListener('click',()=>select(b)))
+      select(buttons[0])
+    }
+  }
+  void loadBoards()
+</script>

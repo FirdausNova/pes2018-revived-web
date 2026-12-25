@@ -1,0 +1,23 @@
+---
+import ArrowUpRight from '@lucide/astro/icons/arrow-up-right'
+import Portal from './Portal.astro'
+import NetworkForm from './NetworkForm.astro'
+import { repo, url, translator, type Lang } from '../data/project'
+interface Props { lang: Lang }
+const {lang} = Astro.props
+const t = translator(lang)
+---
+<Portal view="downloads" />
+<div class="downloads-list">
+  <section><h2>{t('Server emulator','Emulator server')}</h2>
+    <p>{t('Only the host needs this download. Extract the Python source to a folder on the PC that will run the server.','Hanya host yang memerlukan unduhan ini. Ekstrak kode Python ke folder di PC yang akan menjalankan server.')}</p>
+    <div class="link-row"><a class="button" href={repo + '/archive/refs/heads/main.zip'}>{t('Download source (.zip)','Unduh kode (.zip)')} <ArrowUpRight size={16}/></a><a class="text-link" href={url(lang,'host')}>{t('Host setup guide','Panduan host')} →</a></div>
+  </section>
+  <section><h2>{t('In-game LiveUpdate','LiveUpdate dalam game')}</h2>
+    <p>{t('When your host has published a LiveUpdate, sign in or open Extras → Apply Live Update in PES 2018. The game downloads the active update directly from the host.','Jika host sudah menerbitkan LiveUpdate, login atau buka Extras → Apply Live Update di PES 2018. Game akan mengambil update aktif langsung dari host.')}</p>
+  </section>
+  <section><h2>{t('Optional license packs','Paket lisensi opsional')}</h2>
+    <p>{t('Enter the address and HTTP port supplied by the host to open their downloads page. The host must be online to serve files. You can skip these packs and continue to your first match.','Masukkan alamat dan port HTTP dari host untuk membuka halaman unduhannya. Host harus aktif agar file bisa diunduh. Kamu bisa melewati paket ini dan langsung melanjutkan ke laga pertama.')}</p>
+    <NetworkForm lang={lang} portal local />
+  </section>
+</div>

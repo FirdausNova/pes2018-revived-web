@@ -1,0 +1,92 @@
+---
+import { translator, url, type Lang } from '../data/project'
+const { lang } = Astro.props as {lang: Lang}
+const t = translator(lang)
+---
+<section id="server-status" class="network-summary" hidden aria-labelledby="network-title">
+  <header><div><h2 id="network-title">{t('Server status','Status server')}</h2><p data-server-state></p></div><a class="text-link" href={url(lang,'join')}>{t('Connection guide','Panduan koneksi')} ↗</a></header>
+  <dl>
+    <div><dt>{t('Players online','Pemain online')}</dt><dd data-metric="players">—</dd></div>
+    <div><dt>{t('Active rooms','Room aktif')}</dt><dd data-metric="rooms">—</dd></div>
+    <div><dt>{t('Live matches','Laga berlangsung')}</dt><dd data-metric="matches">—</dd></div>
+    <div><dt>Online Divisions</dt><dd data-metric="divisions">—</dd></div>
+  </dl>
+</section>
+<section class="activity-strip" hidden aria-label={t('Network activity','Aktivitas jaringan')}>
+  <div><header><h2>{t('Lobby rooms','Room lobi')}</h2><a href={url(lang,'matches')+'?tab=lobbies'}>{t('All rooms','Semua room')} ↗</a></header><ul data-room-list></ul></div>
+  <div><header><h2>{t('Live matches','Laga berlangsung')}</h2><a href={url(lang,'matches')+'?tab=live'}>{t('Match Centre','Pusat laga')} ↗</a></header><ul data-live-list></ul></div>
+</section>
+<script>
+  import { hasSource, readFeed, isDemo } from '../data/community'
+  import { translator } from '../data/project'
+  const t = translator(document.documentElement.lang === 'id' ? 'id' : 'en')
+  function line(name: string, mode: string, value: string) {
+    const row = document.createElement('li')
+    const label = document.createElement('span')
+    label.textContent = name
+    const detail = document.createElement('small')
+    detail.textContent = mode
+    label.append(detail)
+    const status = document.createElement('strong')
+    status.textContent = value
+    row.append(label,status)
+    return row
+  }
+  async function refresh() {
+    const section = document.querySelector<HTMLElement>('.activity-strip')
+    const summary = document.querySelector<HTMLElement>('.network-summary')
+    if (!section || !summary) return
+    const [rooms,live,status] = await Promise.all([readFeed('lobbies'),readFeed('live'),readFeed('status')])
+    const health = status.kind === 'ready' ? status.rows[0] : undefined
+    const values = {
+      players:health?.onlinePlayers, rooms:rooms.kind==='ready'?rooms.rows.length:undefined,
+      matches:live.kind==='ready'?live.rows.length:undefined, divisions:health?.divisionsPlayers
+    }
+    for(const [key,value] of Object.entries(values)) {
+      summary.querySelector('[data-metric="'+key+'"]')!.textContent = value === undefined ? '—' : value.toLocaleString()
+    }
+    const states = {online:t('Online','Online'),offline:t('Offline','Offline'),maintenance:t('Maintenance','Pemeliharaan')}
+    const label=summary.querySelector('[data-server-state]')!
+    label.textContent = health ? states[health.state]+ ' · '+new Date(health.checkedAt).toLocaleString(document.documentElement.lang) : t('Server status unavailable','Status server belum tersedia')
+    label.setAttribute('data-state',health?.state??'unknown')
+    summary.hidden=false
+    if (!hasSource) return
+    const unavailable = t('Data unavailable','Data belum tersedia')
+    const roomRows = rooms.kind === 'ready' ? rooms.rows.slice(0,3).map(room => {
+      const state = room.capacity === room.players ? t('Full','Penuh') : room.locked ? t('Private','Privat') : t('Open','Terbuka')
+      return line(room.name,room.mode,state+' · '+room.players+'/'+room.capacity)
+    }) : []
+    const liveRows = live.kind === 'ready' ? live.rows.slice(0,3).map(match =>
+      line(match.home+' — '+match.away,match.mode,[(match.minute === undefined ? '' : match.minute+'′'),match.score?.join(' : ') ?? t('Awaiting score','Menunggu skor')].filter(Boolean).join(' · '))) : []
+    section.querySelector('[data-room-list]')!.replaceChildren(...(roomRows.length ? roomRows : [line(rooms.kind==='ready' ? t('No rooms open','Belum ada room') : unavailable,'','')]))
+    section.querySelector('[data-live-list]')!.replaceChildren(...(liveRows.length ? liveRows : [line(live.kind==='ready' ? t('No matches in progress','Belum ada laga berlangsung') : unavailable,'','')]))
+    section.hidden = false
+    if (!isDemo) window.setTimeout(() => {
+      if (document.hidden) document.addEventListener('visibilitychange', refresh, {once:true})
+      else void refresh()
+    },30_000)
+  }
+  void refresh()
+</script>
+<style is:global>
+.network-summary {margin:20px 0 14px;background:#f8faf5;border-top:3px solid #19333b}
+.network-summary header {display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 15px}
+.network-summary h2 {font:italic 700 25px/1 var(--display);text-transform:uppercase}
+.network-summary header p {color:var(--muted);font-size:13px;margin-top:4px}
+.network-summary [data-state="online"] {color:#236547}
+.network-summary dl {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:0;background:#e7ece5}
+.network-summary dl div {padding:8px 15px;border-right:1px solid var(--line)}
+.network-summary dt {font-size:13px;color:var(--muted)}
+.network-summary dd {margin:0;font:700 31px var(--display);font-variant-numeric:tabular-nums}
+@media(max-width:580px){.network-summary dl {grid-template-columns:repeat(2,minmax(0,1fr))}}
+.activity-strip {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;margin:10px 0 20px}
+.activity-strip header {display:flex;align-items:center;justify-content:space-between;gap:12px;background:#19333b;color:white;padding:10px 14px}
+.activity-strip h2 {font:italic 700 23px/1 var(--display);text-transform:uppercase}
+.activity-strip a {font-weight:600;font-size:13px;color:var(--lime)}
+.activity-strip ul {margin:0;padding:0;list-style:none}
+.activity-strip li {display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding:8px 14px}
+.activity-strip li span {font-weight:600;overflow-wrap:anywhere}
+.activity-strip small {display:block;font-weight:400;color:var(--muted)}
+.activity-strip strong {font:700 16px var(--display);white-space:nowrap;font-variant-numeric:tabular-nums}
+@media(max-width:700px){.activity-strip {grid-template-columns:1fr;gap:12px}}
+</style>

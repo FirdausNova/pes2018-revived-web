@@ -1,0 +1,124 @@
+.auth-shell {
+  max-width: 890px;
+  display: grid;
+  grid-template-columns: 1fr 1.12fr;
+  margin: 18px auto 54px;
+  background: white;
+  border: 1px solid var(--line);
+}
+.auth-cover {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 340px;
+  gap: 42px;
+  padding: 28px;
+  color: white;
+  background:
+    linear-gradient(0deg, #11232af5, #183c4380),
+    url('/media/stadium-login.webp') center 64% / cover;
+  border-bottom: 5px solid var(--lime);
+}
+.staff-auth .auth-cover {
+  background-image: linear-gradient(0deg, #11232af5, #183c4380), url('/media/stadium-archive.webp');
+}
+.auth-cover h1 {
+  font-size: clamp(40px, 5vw, 68px);
+}
+.auth-cover p {
+  max-width: 28ch;
+  margin-top: 12px;
+  line-height: 1.5;
+}
+.auth-body {
+  padding: clamp(18px, 3vw, 40px);
+  align-self: center;
+  min-width: 0;
+}
+.auth-body form,
+.credentials {
+  display: grid;
+  gap: 16px;
+}
+.auth-body label {
+  display: grid;
+  gap: 6px;
+  font-weight: 600;
+}
+.auth-body input {
+  min-width: 0;
+  width: 100%;
+  padding: 11px;
+  color: var(--ink);
+  font: inherit;
+  background: #fafbf8;
+  border: 1px solid #80908b;
+}
+.auth-body .editor {
+  margin: 0;
+}
+.auth-body .editor .login-box {
+  border: none;
+  padding: 0;
+}
+.auth-body p:empty {
+  display: none;
+}
+.auth-tabs {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 18px;
+}
+.auth-tabs button {
+  background: #e4e9e0;
+  border: 0;
+  padding: 9px 13px;
+  font-weight: 700;
+}
+.auth-tabs [aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--lime);
+}
+.role-switch {
+  display: inline-block;
+  color: var(--muted);
+  margin-top: 22px;
+  font-size: 14px;
+}
+.role-switch:hover {
+  text-decoration: underline;
+}
+.member-header {
+  background: var(--ink);
+  color: white;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 18px;
+}
+.player-record {
+  padding: 20px;
+  background: white;
+  border-bottom: 1px solid var(--line);
+  margin: 12px 0;
+}
+.player-record p {
+  margin-top: 8px;
+}
+@media (max-width: 640px) {
+  .auth-shell {
+    grid-template-columns: 1fr;
+  }
+  .auth-cover {
+    min-height: 0;
+    padding: 20px;
+    gap: 16px;
+  }
+  .auth-symbol {
+    width: 32px;
+    height: 30px;
+  }
+  .auth-cover p {
+    max-width: 100%;
+  }
+}

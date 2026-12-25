@@ -1,0 +1,131 @@
+.explorer-dialog header button {
+  height: 35px;
+  min-width: 33px;
+  display: grid;
+  place-items: center;
+  background: transparent;
+  color: inherit;
+  border: 1px solid #778a85;
+  padding: 4px;
+}
+.explorer-dialog header button:hover {
+  color: var(--lime);
+}
+.explorer-dialog {
+  width: min(680px, calc(100vw - 28px));
+  max-height: 86vh;
+  padding: 0;
+  background: #f4f6f1;
+  border: 0;
+  border-top: 5px solid var(--lime);
+  color: var(--ink);
+}
+.explorer-dialog::backdrop {
+  background: #09141bd9;
+}
+.explorer-dialog header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: var(--ink);
+  color: white;
+  padding: 13px 20px;
+}
+.explorer-dialog header h2 {
+  font: italic 700 28px/1 var(--display);
+  text-transform: uppercase;
+}
+.explorer-dialog header button {
+  font-size: 24px;
+}
+.explorer-query,
+.explorer-groups {
+  padding: 15px 20px;
+}
+.explorer-query {
+  display: grid;
+  gap: 6px;
+  font-weight: 600;
+}
+.explorer-query input {
+  font: inherit;
+  padding: 9px;
+  border: 1px solid #80908b;
+}
+.explorer-groups {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  padding-top: 10px;
+}
+.explorer-groups h3 {
+  font: 700 20px var(--display);
+  margin: 0.4em 0;
+}
+.explorer-groups ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.explorer-groups a {
+  display: flex;
+  justify-content: space-between;
+  gap: 4px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+  font-weight: 600;
+}
+.explorer-groups a:hover {
+  text-decoration: underline;
+}
+[data-explorer-empty] {
+  padding: 0 20px 20px;
+}
+@media (max-width: 670px) {
+  .explorer-groups {
+    grid-template-columns: 1fr;
+  }
+}
+.setup-content {
+  padding: 20px;
+}
+.setup-steps {
+  list-style: none;
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+  padding: 0;
+  margin: 0 0 18px;
+}
+.setup-steps button {
+  padding: 8px 10px;
+  border: 0;
+  background: #e2eae2;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 600;
+}
+.setup-steps [aria-current] {
+  background: var(--ink);
+  color: var(--lime);
+}
+.setup-content section p {
+  margin: 8px 0 12px;
+  line-height: 1.55;
+}
+.setup-content h3 {
+  font: 700 24px var(--display);
+  margin: 0;
+}
+.setup-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: space-between;
+  margin-top: 22px;
+}
+.directory-row {
+  justify-content: flex-start;
+}
+.directory-row small {
+  margin-inline-start: auto;
+}

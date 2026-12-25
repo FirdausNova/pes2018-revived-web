@@ -1,0 +1,43 @@
+---
+import ArrowUpRight from '@lucide/astro/icons/arrow-up-right'
+import Users from '@lucide/astro/icons/users'
+import Monitor from '@lucide/astro/icons/monitor'
+import NetworkForm from './NetworkForm.astro'
+import { translator, url, repo, type Lang } from '../data/project'
+interface Props { lang: Lang; host: boolean }
+const { lang, host } = Astro.props
+const t = translator(lang)
+---
+<p class="intro">{t('Both PCs need PES 2018 Patch 1.05.00, Data Pack 4.00 and a connection to the same local network.','Kedua PC memerlukan PES 2018 Patch 1.05.00, Data Pack 4.00, dan koneksi ke jaringan lokal yang sama.')}</p>
+<nav class="roles" aria-label={t('Your role','Peran kamu')}>
+  <a href={url(lang,'join')} aria-current={!host ? 'page' : undefined}><Users size={18}/>{t('Join a friend','Gabung ke teman')}</a>
+  <a href={url(lang,'host')} aria-current={host ? 'page' : undefined}><Monitor size={18}/>{t('Host a server','Jalankan server')}</a>
+</nav>
+<ol class="steps">
+  {host ? <>
+    <li><h2>{t('Prepare the emulator','Siapkan emulator')}</h2>
+      <p>{t('Install Python 3.10 or later. Download and extract the server source, then open a terminal in the folder containing run_server.py.','Pasang Python 3.10 atau yang lebih baru. Unduh dan ekstrak kode server, lalu buka terminal di folder yang berisi run_server.py.')}</p>
+      <a class="text-link" href={repo + '/archive/refs/heads/main.zip'}>{t('Download server source (.zip)','Unduh kode server (.zip)')} <ArrowUpRight size={15}/></a>
+    </li>
+    <li><h2>{t('Find your LAN address','Cari alamat LAN kamu')}</h2>
+      <p>{t('On Windows, run ipconfig. Under your active Wi-Fi or Ethernet adapter, find IPv4 Address. On Linux, use ip -4 addr. Share this address with your friend.','Di Windows, jalankan ipconfig. Cari IPv4 Address pada adaptor Wi-Fi atau Ethernet yang aktif. Di Linux, gunakan ip -4 addr. Kirim alamat ini ke temanmu.')}</p>
+      <p>{t('In config.json, set server.public_host to this address and keep server.bind_host set to 0.0.0.0.','Di config.json, isi server.public_host dengan alamat tersebut dan pertahankan nilai server.bind_host sebagai 0.0.0.0.')}</p>
+    </li>
+    <li><h2>{t('Start the server','Jalankan server')}</h2>
+      <pre><code>python -u run_server.py --tcp-port 10000 --http-port 80 --stun-port 3478 --gamerelay-port 15000</code></pre>
+      <p>{t('Keep the terminal open. Allow the server through the firewall on your private LAN. Port 80 may require elevated permissions. Open http://127.0.0.1/health on this PC to check the HTTP service.','Biarkan terminal terbuka. Izinkan server melalui firewall untuk jaringan privat. Port 80 mungkin memerlukan hak administrator. Buka http://127.0.0.1/health di PC ini untuk mengecek layanan HTTP.')}</p>
+    </li></> :
+    <li><h2>{t('Get the host’s LAN address','Minta alamat LAN host')}</h2>
+      <p>{t('Ask the friend running the emulator for their PC’s IPv4 address. Connect to the same router over Wi-Fi or Ethernet.','Minta alamat IPv4 PC teman yang menjalankan emulator. Hubungkan kedua PC ke router yang sama melalui Wi-Fi atau Ethernet.')}</p>
+    </li>}
+  <li><h2>{t('Point the game to the server','Arahkan game ke server')}</h2>
+    <p>{t('Close PES 2018. On each playing PC, open Notepad as administrator and edit the file below. On Linux or Wine, edit /etc/hosts.','Tutup PES 2018. Di setiap PC pemain, buka Notepad sebagai administrator, lalu edit file berikut. Untuk Linux atau Wine, edit /etc/hosts.')}</p>
+    <pre><code>C:\Windows\System32\drivers\etc\hosts</code></pre>
+    <p>{t('Generate the entries, replace any older entries for these game domains, and save the file with its original name.','Buat entri di bawah ini, ganti entri lama untuk domain game yang sama, lalu simpan dengan nama file aslinya.')}</p>
+    {host && <p>{t('For a test entirely on this PC you may use 127.0.0.1. Give other players your LAN address.','Untuk pengujian hanya pada PC ini, kamu bisa memakai 127.0.0.1. Berikan alamat LAN ke pemain lain.')}</p>}
+    <NetworkForm lang={lang} local={host}/>
+  </li>
+  <li><h2>{t('Meet in Friendly Match Lobby','Bertemu di Friendly Match Lobby')}</h2>
+    <p>{t('Launch the game and open Match → Friendly Match Lobby. Both players select the same server lobby and block. One player creates a room and the other joins it. Choose teams, confirm your game plans and start the match.','Jalankan game dan buka Match → Friendly Match Lobby. Kedua pemain masuk ke lobi server dan blok yang sama. Satu pemain membuat room dan pemain lain bergabung. Pilih tim, konfirmasi game plan, lalu mulai laga.')}</p>
+  </li>
+</ol>
