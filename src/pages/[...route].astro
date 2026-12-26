@@ -1,51 +1,41 @@
 ---
-import Layout from '../components/Layout.astro'
-import Home from '../components/Home.astro'
-import Guide from '../components/Guide.astro'
-import Member from '../components/Member.astro'
-import SetupWalkthrough from '../components/SetupWalkthrough.astro'
-import Editor from '../components/Editor.astro'
-import Portal from '../components/Portal.astro'
-import Downloads from '../components/Downloads.astro'
-import Community from '../components/Community.astro'
-import { paths, url, translator, type Page, type Lang } from '../data/project'
+import Site from '../layouts/Site.astro'
 export function getStaticPaths() {
-  return (['en','id'] as Lang[]).flatMap(lang => [...(Object.keys(paths) as Page[]).map(page => ({
-    params: { route: url(lang, page).split('/').filter(Boolean).join('/') || undefined },
+  return (['en','id'] as const).flatMap(lang => (['home','download'] as const).map(page => ({
+    params: { route: [lang === 'id' && 'id', page === 'download' && 'download'].filter(Boolean).join('/') || undefined },
     props: { lang, page }
-  })), { params: { route: lang === 'id' ? 'id/competitions' : 'competitions' }, props: { lang, page: 'competitions' as Page } }])
+  })))
 }
 const {lang,page} = Astro.props
-const t = translator(lang)
-const stadiums: Partial<Record<Page, string>> = {
-  join: 'arrival',
-  host: 'warmup',
-  modes: 'tactics',
-  divisions: 'tactics',
-  'co-op': 'warmup',
-  'team-play': 'matchday',
-  matches: 'matchday',
-  match: 'cup',
-  news: 'news'
-}
-const titles = {
-  login:t('Player login','Login pemain'),staff:t('Admin login','Login admin'),account:t('Player account','Akun pemain'), admin:t('Admin panel','Panel admin'),
-  home:t('Main menu','Menu utama'), join:t('Connect & Play','Hubungkan & Main'),host:t('Connect & Play','Hubungkan & Main'),
-  modes:t('Game modes','Mode game'),downloads:t('Downloads','Unduhan'),
-  divisions:'Online Divisions',
-  'co-op':'Online Co-op', 'team-play':'Team Play · 11v11',
-  news:t('Online Information','Informasi Online'), player:t('Community players','Pemain komunitas'), clubs:t('Clubs & footballers','Klub & pesepak bola'), match:t('Match details','Detail laga'), matches:t('Match Centre','Pusat laga'), rankings:t('Rankings','Peringkat'), competitions:t('Online Tournaments','Turnamen Online')
-}
+const t = (en:string,id:string) => lang === 'id' ? id : en
+const unavailable = t('Unavailable','Belum tersedia')
 ---
-<Layout lang={lang} page={page} title={titles[page]}>
-  {page === 'home' ? <Home lang={lang}/> : <>
-    {page!=='staff' && page!=='login' && <header class="sub-heading" data-stadium={stadiums[page as Page]}><a class="back" href={url(lang,'home')}>← {titles.home}</a><h1>{titles[page]}</h1></header>}
-    {page === 'host' && <Guide lang={lang} host />}
-    {page === 'join' && <><SetupWalkthrough lang={lang}/><Portal view="connect"/><details class="manual" id="manual" open={false}><summary>{t('Manual setup · LAN & Linux/Wine','Pengaturan manual · LAN & Linux/Wine')}</summary><Guide lang={lang} host={false}/></details></>}
-    {(page === 'admin' || page === 'staff') && <Editor view={page==='staff'?'login':'admin'} lang={lang}/>}
-    {(page==='account'||page==='login') && <Member view={page} lang={lang}/>}
-    {page === 'downloads' && <Downloads lang={lang}/>}
-    {['modes','news','competitions','match','player','clubs','divisions','co-op','team-play'].includes(page) && <Portal view={page}/>}
-    {(page === 'matches' || page === 'rankings') && <Community lang={lang} view={page}/>}
+<Site lang={lang} page={page}>
+  {page === 'home' ? <>
+    <section class="hero">
+      <h1>PES 2018<br/><em>Revived</em></h1>
+      <p>{t('Play PES 2018 online on PC. Connect to the community server with Revived Connect.', 'Main PES 2018 online di PC. Hubungkan game ke server komunitas lewat Revived Connect.')}</p>
+      <a class="button" href={lang === 'id' ? '/id/download/' : '/download/'}>{t('Get the launcher','Unduh launcher')} <span aria-hidden="true">→</span></a>
+    </section>
+    <section data-api="status"><h2>{t('Server status','Status server')}</h2>
+      <dl class="facts" aria-live="polite">{[
+        ['state',t('Connection','Koneksi')],['players',t('Players online','Pemain online')],['game',t('Game version','Versi game')]
+      ].map(([key,label])=><div><dt>{label}</dt><dd data-field={key}>{unavailable}</dd></div>)}</dl>
+    </section>
+  </> : <>
+    <section class="release" data-api="launcher"><div class="release-title"><h1>Revived<br/><em>Connect</em></h1><p>Windows x64</p></div>
+      <div class="release-data"><h2>{t('Launcher download','Unduhan launcher')}</h2>
+        <dl aria-live="polite">{[['version',t('Version','Versi')],['size',t('File size','Ukuran file')],['sha256','SHA-256']].map(([key,label])=><div><dt>{label}</dt><dd data-field={key}>{unavailable}</dd></div>)}</dl>
+        <a class="button" data-download hidden>{t('Download launcher','Unduh launcher')} ↓</a>
+      </div>
+    </section>
+    <section><h2>{t('Set up on Windows','Pengaturan di Windows')}</h2>
+      <ol>{[
+        t('Open the release in a writable folder. Keep Revived.json beside Revived.Connect.exe if supplied.', 'Buka rilis di folder yang bisa kamu tulisi. Letakkan Revived.json di samping Revived.Connect.exe jika disertakan.'),
+        t('Run Revived.Connect.exe, choose Connect, and select PES2018.exe when prompted.', 'Jalankan Revived.Connect.exe, pilih Connect, lalu pilih PES2018.exe jika diminta.'),
+        t('Check the server address before approving the connection changes. Choose Play when the launcher is ready.', 'Periksa alamat server sebelum menyetujui perubahan koneksi. Pilih Play saat launcher siap.')
+      ].map(step=><li>{step}</li>)}</ol>
+    </section>
   </>}
-</Layout>
+</Site>
+<script>import '../lib/public-pages'</script>

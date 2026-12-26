@@ -1,0 +1,28 @@
+---
+import '@fontsource/barlow/latin-400.css'
+import '@fontsource/barlow/latin-700.css'
+import '@fontsource/barlow-condensed/latin-800-italic.css'
+import '../styles/site.css'
+interface Props { lang: 'en' | 'id'; page: 'home' | 'download' }
+const { lang, page } = Astro.props
+const id = lang === 'id'
+const prefix = id ? '/id/' : '/'
+const alternate = (id ? '/' : '/id/') + (page === 'download' ? 'download/' : '')
+const download = id ? 'Unduhan' : 'Download'
+const home = id ? 'Beranda' : 'Home'
+---
+<!doctype html>
+<html lang={lang}>
+<head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><meta name="theme-color" content="#101a20"/><link rel="icon" href="/revived.svg"/><title>{page === 'home' ? home : download} · PES 2018 Revived</title></head>
+<body>
+  <header><div class="wrap mast">
+    <a href={prefix}><img src="/brand/r18-lockup.svg" alt="PES 2018 Revived" width="188" height="40"/></a>
+    <nav aria-label={id ? 'Navigasi utama' : 'Main navigation'}>
+      <a href={prefix} aria-current={page === 'home' ? 'page' : undefined}>{home}</a>
+      <a href={prefix+'download/'} aria-current={page === 'download' ? 'page' : undefined}>{download}</a>
+    </nav>
+    <a class="language" href={alternate} hreflang={id ? 'en' : 'id'} aria-label={id ? 'English' : 'Bahasa Indonesia'}>{id ? 'EN' : 'ID'}</a>
+  </div></header>
+  <main class="wrap"><slot/></main>
+  <footer class="wrap">PES 2018 Revived <span> / </span> {id ? 'Proyek penggemar tidak resmi.' : 'Unofficial fan project.'}</footer>
+</body></html>
