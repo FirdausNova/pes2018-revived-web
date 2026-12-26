@@ -51,7 +51,7 @@ const prefix = lang === 'id' ? '/id/' : '/'
           <p>{t('In Team Play Lobby, choose your position, pick a captain and line up with up to 11 players on each side.', 'Di Team Play Lobby, tentukan posisi, pilih kapten, dan susun tim dengan maksimal 11 pemain di tiap sisi.')}</p>
           <a class="more" href={prefix+'modes/'}>{t('Explore all modes','Lihat semua mode')} →</a>
         </div>
-        <img class="pitch" src="/media/stadium-arrival.webp" alt="" loading="lazy"/>
+        <img class="pitch" srcset="/media/stadium-arrival.webp 1440w, /media/stadium-arrival-4k.webp 3840w" sizes="(max-width:900px) 100vw, 60vw" src="/media/stadium-arrival.webp" alt="" loading="lazy"/>
       </div>
     </section>
     <section class="finish">

@@ -2,21 +2,31 @@
 .landing :is(.wrap,.frame) { width:var(--edge); margin-inline:auto }
 .landing header {
   position:absolute; inset:0 0 auto; z-index:1;
-  background:linear-gradient(#050b12d9,transparent); border:0;
+  background:linear-gradient(#050b12e6,#050b1270); border:0; border-bottom:1px solid #ffffff30;
 }
-.landing .mast { min-height:86px; border-bottom:1px solid #ffffff35 }
+.landing .mast { min-height:86px }
 .landing nav a { position:relative }
 .landing nav [aria-current]::after {
   content:""; position:absolute; bottom:0; inset-inline:0; height:2px; background:var(--lime)
 }
-.landing .language { border:1px solid #ffffff58; padding:6px 13px; color:white }
-.landing .language:hover { border-color:var(--lime) }
+.landing .language { display:flex; align-items:center; gap:9px; padding:10px 0; color:white }
+.landing .language:hover { color:var(--lime) }
 .landing main,.installer section { padding:0; margin:0 }
 .installer { overflow:clip }
+:root {
+  --night:url('/media/floodlit-pitch.jpg');
+  --day:url('/media/stadium-arrival.webp');
+}
+@media(min-width:1441px), (min-resolution:1.5dppx) and (min-width:761px) {
+  :root {
+    --night:url('/media/floodlit-pitch-4k.webp');
+    --day:url('/media/stadium-arrival-4k.webp');
+  }
+}
 .kickoff {
   position:relative; isolation:isolate;
   background:linear-gradient(90deg,#030a12ed,#040b1477 44%,transparent 80%),
-    linear-gradient(0deg,#060e17 0%,transparent 44%),url('/media/floodlit-pitch.jpg') center 54%/cover;
+    linear-gradient(0deg,#060e17 0%,transparent 44%),var(--night) center 54%/cover;
 }
 .kickoff::after,#launcher::before,.finish::before {
   content:""; position:absolute; transform:skewX(-24deg); pointer-events:none; z-index:-1;
@@ -102,7 +112,7 @@
   .landing .language { padding:5px 9px }
   .kickoff {
     background:linear-gradient(0deg,#050e17 0%,#050d16c9 35%,transparent 68%),
-      url('/media/floodlit-pitch.jpg') 54% 0/auto 84% no-repeat,#050e17;
+      var(--night) 54% 0/auto 84% no-repeat,#050e17;
   }
   .kickoff::after { height:23%; right:1%; width:9% }
   .kickoff .frame { padding-top:65px }

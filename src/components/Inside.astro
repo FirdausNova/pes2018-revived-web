@@ -5,11 +5,11 @@ const {lang,page} = Astro.props
 const t = (en:string,id:string) => lang === 'id' ? id : en
 const unavailable = t('Unavailable','Belum tersedia')
 const titles = {
-  launcher: ['Madrid.jpg','Madrid · 2018','Revived','Connect'],
-  modes: ['Stadium.jpg','Kyiv · 2018',t('Game','Mode'),t('modes','game')],
-  guide: ['Barcelona.jpg','Barcelona · 2018',t('Setup','Panduan'),t('guide','instalasi')],
-  download: ['stadium-arrival.webp','Windows x64',t('Download','Unduh'),'launcher'],
-  changelog: ['floodlit-pitch.jpg','PES 2018 Revived',t('Release','Catatan'),t('notes','rilis')]
+  launcher: ['url(/media/Madrid.jpg)','Madrid · 2018','Revived','Connect'],
+  modes: ['url(/media/Stadium.jpg)','Kyiv · 2018',t('Game','Mode'),t('modes','game')],
+  guide: ['url(/media/Barcelona.jpg)','Barcelona · 2018',t('Setup','Panduan'),t('guide','instalasi')],
+  download: ['var(--day)','Windows x64',t('Download','Unduh'),'launcher'],
+  changelog: ['var(--night)','PES 2018 Revived',t('Release','Catatan'),t('notes','rilis')]
 }
 const [photo,tag,title,accent]=titles[page]
 const features = [
@@ -47,7 +47,7 @@ const faq = [
 ]
 ---
 <div class="installer inside">
-  <section class="banner" style={{'--photo':'url(/media/'+photo+')'}}>
+  <section class="banner" style={{'--photo':photo}}>
     <div class="frame">
       <div class="kicker">{tag}</div>
       <h1>{title} <em>{accent}</em></h1>
