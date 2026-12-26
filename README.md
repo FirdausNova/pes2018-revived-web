@@ -4,6 +4,8 @@ Portal statis Astro. Jalankan `npm ci`, lalu `npm run dev`. Untuk hosting, jalan
 
 Home dan Download tersedia di `/`, `/download/`, `/id/` dan `/id/download/`.
 
+Saat `npm run dev`, Astro meneruskan permintaan status dan metadata launcher ke server Python lokal di `127.0.0.1:8080`. Untuk hosting statis dengan konfigurasi default, atur reverse proxy hosting agar meneruskan `/api/web/v1/` ke server game.
+
 Atur `apiBaseUrl` di `public/config.json` atau di `config.json` hasil deploy. Nilai default `/api/web/v1` memakai origin situs. Untuk server terpisah, isi URL lengkap hingga `/api/web/v1` dan izinkan origin situs pada konfigurasi CORS server. Browser mengambil konfigurasi saat membuka halaman. Kontrak ada di [docs/API_CONTRACT.md](docs/API_CONTRACT.md).
 
 Fotografi stadion: [Siarhei Nester](https://www.pexels.com/photo/illuminated-soccer-stadium-at-night-28827841/) dan [Valeriy Pelts](https://www.pexels.com/photo/empty-football-stadium-interior-with-seating-29282860/).
