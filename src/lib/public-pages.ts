@@ -52,6 +52,9 @@ function watchStatus(root: HTMLElement, url: URL) {
     field('state').classList.toggle('online',online)
     field('state').textContent = online ? 'Online' : status?.status === 'maintenance'
       ? (id ? 'Pemeliharaan' : 'Maintenance') : unavailable
+    for (const row of root.querySelectorAll('[data-server-detail]')) {
+      row.toggleAttribute('hidden', !status)
+    }
     const players = status?.counts?.online_players
     field('players').textContent = Number.isSafeInteger(players) && players >= 0 ? String(players) : unavailable
     const game = status?.versions?.game
@@ -70,4 +73,3 @@ function watchStatus(root: HTMLElement, url: URL) {
   refresh()
 }
 void load().catch(() => { /* Keep the localized unavailable state. */ })
-

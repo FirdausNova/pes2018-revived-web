@@ -1,56 +1,137 @@
-body:has(.installer) .wrap { width:min(1360px,93%) }
-main:has(.installer) { padding:22px 0 }
-.installer section { margin:0 0 clamp(32px,4vw,64px) }
-.installer .hero {
-  margin:0;
-  padding:clamp(24px,5vw,74px);
-  background:linear-gradient(90deg,#0c1922 0%,#0c1922d9 31%,#08172010 85%),linear-gradient(0deg,#0817207a,transparent 48%),url('/media/floodlit-pitch.jpg') center 54%/cover;
-  border-bottom:3px solid var(--lime)
+.landing { --edge:min(88%,1440px); background:#091118 }
+.landing :is(.wrap,.frame) { width:var(--edge); margin-inline:auto }
+.landing header {
+  position:absolute; inset:0 0 auto; z-index:1;
+  background:linear-gradient(#050b12d9,transparent); border:0;
 }
-.eyebrow { display:flex;align-items:center;gap:10px;color:var(--lime);font:700 12px Consolas,monospace;letter-spacing:.1em;text-transform:uppercase }
-.eyebrow:before { content:'';width:26px;height:10px;transform:skew(-22deg);background:repeating-linear-gradient(90deg,currentColor 0 6px,transparent 6px 9px) }
-.installer h1 { font-size:clamp(48px,7vw,106px);letter-spacing:-.025em;margin:15px 0 }
-.installer .hero p { max-width:40ch;font-size:18px;color:#e1ebef }
-.get,.connection,.connection div,.requirements { display:flex;align-items:center;gap:12px 20px;flex-wrap:wrap }
-.get { margin:25px 0 10px;font-weight:700 }
-.get .button { margin:0;padding:14px 32px 14px 22px;clip-path:polygon(0 0,100% 0,94% 100%,0 100%);font:italic 800 23px 'Barlow Condensed',sans-serif;text-transform:uppercase }
-.details { color:#c2d0d7;font-size:14px;text-decoration:underline;text-underline-offset:4px }
-.connection { background:#152630;padding:14px 5%;gap:8px 5%;font-size:15px }
-.connection div { gap:8px }
-.connection dd { margin:0 }
-.online { color:var(--lime) }
-.online:before { content:'';display:inline-block;width:7px;height:7px;background:currentColor;border-radius:50%;margin-right:7px }
-.preview { display:grid;grid-template-columns:1.15fr 1fr;align-items:center;gap:6%;padding:clamp(34px,5vw,70px) 4% 0 }
-.preview img { width:100%;height:auto;border:1px solid #39505f;box-shadow:0 16px 40px #0005 }
-.preview dt,.setup strong { color:white;font-weight:700;font-size:18px }
-.preview dl div { margin-top:14px }
-.preview dd,.setup p,.modes p { color:var(--muted);font-weight:400;margin:3px 0 0 }
-.setup,.modes { display:grid;grid-template-columns:repeat(3,1fr);padding:0;gap:12px;max-width:none;list-style:none }
-.setup li,.modes article { margin:0;padding:20px;background:#14232d;overflow-wrap:anywhere }
-.setup li { counter-increment:step;border-top:2px solid #3d535f }
-.setup li:before { content:counter(step,decimal-leading-zero);margin-right:12px;color:var(--lime);font:italic 800 24px 'Barlow Condensed',sans-serif }
-.modes { grid-template-columns:repeat(4,1fr) }
-.modes article { background:linear-gradient(120deg,#19333b,#13242d);border-left:3px solid #91aa43 }
-.modes h3 { margin:0 0 8px;font:italic 800 24px/1.1 'Barlow Condensed',sans-serif }
-.requirements { border-block:1px solid #344751;padding:20px 0 }
-.requirements h2 { margin:0;font-size:26px;color:var(--lime) }
-.requirements p { margin:0 }
-@media(max-width:950px){
-  .modes { grid-template-columns:repeat(2,1fr) }
-  .preview { padding-inline:0;gap:22px }
+.landing .mast { min-height:86px; border-bottom:1px solid #ffffff35 }
+.landing nav a { position:relative }
+.landing nav [aria-current]::after {
+  content:""; position:absolute; bottom:0; inset-inline:0; height:2px; background:var(--lime)
 }
-@media(max-width:740px){
-  .preview,.setup { grid-template-columns:1fr }
-  .connection { display:grid;gap:4px }
-  .connection div { justify-content:space-between }
-  .installer .hero { background-position:64% center }
-  .installer .hero p,.get,.details { text-shadow:0 1px 4px black }
-  .get .button { text-shadow:none }
+.landing .language { border:1px solid #ffffff58; padding:6px 13px; color:white }
+.landing .language:hover { border-color:var(--lime) }
+.landing main,.installer section { padding:0; margin:0 }
+.installer { overflow:clip }
+.kickoff {
+  position:relative; isolation:isolate;
+  background:linear-gradient(90deg,#030a12ed,#040b1477 44%,transparent 80%),
+    linear-gradient(0deg,#060e17 0%,transparent 44%),url('/media/floodlit-pitch.jpg') center 54%/cover;
 }
-@media(max-width:520px){ .modes { grid-template-columns:1fr } }
-@media(prefers-reduced-motion:no-preference){
-  .preview,.hero { animation:enter .32s ease-out }
-  .modes article,.get .button { transition:transform .18s,background-color .18s }
-  .modes article:hover,.get .button:hover { transform:translateY(-2px) }
+.kickoff::after,#launcher::before,.finish::before {
+  content:""; position:absolute; transform:skewX(-24deg); pointer-events:none; z-index:-1;
 }
-@keyframes enter { from { opacity:0;transform:translateY(5px) } }
+.kickoff::after {
+  right:5%; bottom:0; width:6%; height:34%;
+  background:linear-gradient(transparent,#dafa3799);
+  border-right:1.2vw solid var(--lime); box-shadow:3vw 0 #dafa373d;
+}
+.kickoff .frame {
+  min-height:100vh; min-height:100svh; padding-top:90px;
+  display:flex; flex-direction:column;
+}
+.headline { margin-block:auto; padding-block:60px; width:fit-content }
+.kicker,.baseline a {
+  display:flex; align-items:center; gap:12px; font-size:13px;
+  letter-spacing:.15em; font-weight:700; text-transform:uppercase;
+}
+.kicker::before {
+  content:""; width:32px; height:14px; transform:skewX(-25deg);
+  background:repeating-linear-gradient(90deg,var(--lime) 0 7px,transparent 7px 11px);
+}
+.installer h1,.installer h2 { letter-spacing:-.025em; line-height:.86; margin:22px 0 0 -.02em }
+.installer h1 { font-size:clamp(94px,min(12.6vw,19vh),212px) }
+.installer h2 { font-size:clamp(54px,6vw,108px) }
+.installer p { font-size:clamp(17px,1.38vw,22px); line-height:1.5; color:#c5d1da; max-width:43ch }
+.headline p { margin:26px 0; color:white }
+.action {
+  display:inline-flex; align-items:center; justify-content:center; gap:14px;
+  background:var(--lime); padding:15px 38px 15px 28px; color:#091118;
+  font-weight:700; font-size:19px; clip-path:polygon(0 0,100% 0,calc(100% - 15px) 100%,0 100%);
+}
+.action:hover { background:white; color:#091118 }
+.metadata { font-size:14px; color:#c2ced7; margin-top:12px }
+.metadata span::before { content:' / '; white-space:pre; padding:0 5px; color:#82949e }
+.baseline,.baseline dl,.baseline dl div { display:flex; align-items:center; gap:10px }
+.baseline { padding:22px 0; border-top:1px solid #ffffff40; justify-content:space-between }
+.baseline dl { gap:clamp(18px,3vw,45px); font-size:15px }
+.baseline dd { margin:0 }
+.baseline dl::before { content:""; width:9px; height:9px; background:#a3b1bb; border-radius:100%; margin-right:calc(3px - clamp(18px,3vw,45px)) }
+.baseline dl:has(.online)::before { background:var(--lime); box-shadow:0 0 14px #dafa3788 }
+.baseline a { margin-right:15%; font-size:12px }
+.baseline a span,.action span { font-size:24px; line-height:1 }
+#launcher,.finish { position:relative; isolation:isolate }
+#launcher { background:linear-gradient(125deg,#1c3442,#0d1923 62%) }
+#launcher::before { left:12%; width:31%; height:100%; background:#ffffff06; border-right:2px solid #ffffff0a }
+.split { display:grid; align-items:center; gap:6%; grid-template-columns:58% 36%; padding-block:clamp(80px,9vw,160px) }
+.screen { display:block; position:relative; box-shadow:0 28px 55px #02080fa1; border:1px solid #ffffff42 }
+.screen::before { content:""; position:absolute; height:5px; width:25%; background:var(--lime); top:-5px; transform:skew(-30deg); left:2px }
+.screen img,.pitch { display:block; width:100%; height:auto }
+.copy p:first-of-type { margin-top:28px }
+.more { display:inline-block; color:var(--lime); font-weight:700; font-size:18px; margin-top:5px; border-bottom:1px solid }
+.more:hover { color:white }
+#modes .split { grid-template-columns:36% 58%; padding-block:0 }
+.pitch {
+  height:100%; width:calc(100% + max(6vw,50vw - 720px)); object-fit:cover;
+  clip-path:polygon(15% 0,100% 0,100% 100%,0 100%);
+}
+#modes .copy { padding-block:clamp(70px,7vw,130px) }
+.finish { background:var(--lime); color:#08131d }
+.finish::before { right:18%; width:10%; height:100%; background:#0d191412; box-shadow:36px 0 #0d191412 }
+.finish .frame { display:flex; align-items:center; justify-content:space-between; gap:25px; padding-block:65px }
+.finish h2 { margin:0 }
+.finish p { max-width:none; color:inherit; margin-bottom:0; font-size:17px }
+.finish .action { background:#091118; color:white; flex-shrink:0 }
+.finish .action:hover { color:var(--lime) }
+@media(max-width:900px) {
+  .landing { --edge:90% }
+  .split,#modes .split { grid-template-columns:1fr; gap:34px; padding-block:64px }
+  .pitch { width:100%; height:auto; clip-path:none }
+  #modes .copy { padding:0 }
+  .copy p { max-width:60ch }
+  .finish .frame { align-items:flex-start; flex-direction:column }
+  .baseline a { display:none }
+  .baseline dl div { flex-direction:column; align-items:start; gap:0 }
+  .baseline dl::before { display:none }
+  .online { color:var(--lime) }
+}
+@media(max-width:640px) {
+  .landing .mast { min-height:65px; gap:16px }
+  .landing nav { gap:16px }
+  .landing nav [aria-current] { display:none }
+  .landing .language { padding:5px 9px }
+  .kickoff {
+    background:linear-gradient(0deg,#050e17 0%,#050d16c9 35%,transparent 68%),
+      url('/media/floodlit-pitch.jpg') 54% 0/auto 84% no-repeat,#050e17;
+  }
+  .kickoff::after { height:23%; right:1%; width:9% }
+  .kickoff .frame { padding-top:65px }
+  .headline { margin:auto 0 0; padding:155px 0 36px }
+  .installer h1 { font-size:24vw; margin-top:16px }
+  .headline p { max-width:32ch; margin:20px 0 }
+  .kicker { font-size:11px }
+  .action { padding:13px 30px 13px 20px; font-size:17px }
+  .baseline { padding:17px 0 }
+  .baseline dl { font-size:13px; gap:14px; flex-wrap:wrap }
+  .baseline dl:has([hidden]) div { flex-direction:row; gap:10px }
+  .screen { margin-inline:-2vw }
+  .finish .frame { padding-block:44px }
+}
+@media(max-width:480px) {
+  .landing .mast img { width:34px }
+  .landing .mast,.landing nav { gap:clamp(9px,3.6vw,16px) }
+  .metadata { font-size:13px }
+  .headline { padding-top:100px }
+}
+@media(prefers-reduced-motion:no-preference) {
+  html:has(.landing) { scroll-behavior:smooth }
+  .action,.screen { transition:transform .25s,background .25s }
+  .action:hover,.screen:hover { transform:translateY(-4px) }
+  @keyframes enter { from { opacity:0; transform:translateY(20px) } }
+  .headline { animation:enter .5s ease-out }
+  @supports (animation-timeline:view()) {
+    .split > *,.finish .frame {
+      animation:enter linear both; animation-timeline:view(); animation-range:entry 0% entry 38%;
+    }
+  }
+}

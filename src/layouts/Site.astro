@@ -14,15 +14,19 @@ const home = id ? 'Beranda' : 'Home'
 <!doctype html>
 <html lang={lang}>
 <head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><meta name="theme-color" content="#101a20"/><link rel="icon" href="/revived.svg"/><title>{page === 'home' ? home : download} · PES 2018 Revived</title></head>
-<body>
+<body class:list={{ landing: page === 'home' }}>
   <header><div class="wrap mast">
-    <a href={prefix}><img src="/brand/r18-lockup.svg" alt="PES 2018 Revived" width="188" height="40"/></a>
+    <a href={prefix}><picture>{page === 'home' && <source media="(max-width:480px)" srcset="/brand/r18-lime.svg"/>}<img src="/brand/r18-lockup.svg" alt="PES 2018 Revived" width="188" height="40"/></picture></a>
     <nav aria-label={id ? 'Navigasi utama' : 'Main navigation'}>
       <a href={prefix} aria-current={page === 'home' ? 'page' : undefined}>{home}</a>
+      {page === 'home' && <>
+        <a href="#launcher">Launcher</a>
+        <a href="#modes">{id ? 'Mode' : 'Modes'}</a>
+      </>}
       <a href={prefix+'download/'} aria-current={page === 'download' ? 'page' : undefined}>{download}</a>
     </nav>
     <a class="language" href={alternate} hreflang={id ? 'en' : 'id'} aria-label={id ? 'English' : 'Bahasa Indonesia'}>{id ? 'EN' : 'ID'}</a>
   </div></header>
-  <main class="wrap"><slot/></main>
+  <main class:list={{ wrap: page !== 'home' }}><slot/></main>
   <footer class="wrap">PES 2018 Revived <span> / </span> {id ? 'Proyek penggemar tidak resmi.' : 'Unofficial fan project.'}</footer>
 </body></html>
