@@ -1,6 +1,9 @@
 /* Keep normal document navigation, including history and fragment links. */
 @media (prefers-reduced-motion: no-preference) {
   @view-transition { navigation: auto }
+  .landing header {
+    transition: background-color .24s ease, border-color .24s ease, backdrop-filter .24s ease;
+  }
   :root {
     --sprint: cubic-bezier(.22,.72,.24,1);
     --sweep: 440ms cubic-bezier(.55,.05,.2,1);

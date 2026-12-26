@@ -1,10 +1,19 @@
 .landing { --edge:min(88%,1440px); background:#091118 }
 .landing :is(.wrap,.frame) { width:var(--edge); margin-inline:auto }
+:root { --nav-height:clamp(80px,5vw,108px); scroll-padding-top:calc(var(--nav-height) + 1px) }
+@media(max-width:960px) { :root { --nav-height:72px } }
 .landing header {
-  position:absolute; inset:0 0 auto; z-index:1;
-  background:linear-gradient(#050b12e6,#050b1270); border:0; border-bottom:1px solid #ffffff30;
+  position:fixed; inset:0 0 auto; z-index:10;
+  background:transparent; border:0; border-bottom:1px solid transparent;
+  text-shadow:0 1px 5px #050b12;
 }
-.landing .mast { min-height:86px }
+.landing header.scrolled, .landing header:has(.toggle[aria-expanded=true]) {
+  background-color:rgb(5 12 19 / 86%);
+  border-bottom-color:#ffffff24;
+  -webkit-backdrop-filter:blur(9px);
+  backdrop-filter:blur(9px);
+}
+.landing .mast { min-height:var(--nav-height) }
 .landing nav a { position:relative }
 .landing nav [aria-current]::after {
   content:""; position:absolute; bottom:0; inset-inline:0; height:2px; background:var(--lime)
@@ -106,7 +115,7 @@
   .online { color:var(--lime) }
 }
 @media(max-width:640px) {
-  .landing .mast { min-height:65px; gap:16px }
+  .landing .mast { gap:16px }
   .landing nav { gap:16px }
 
   .landing .language { padding:5px 9px }

@@ -5,9 +5,9 @@ const {lang,page} = Astro.props
 const t = (en:string,id:string) => lang === 'id' ? id : en
 const unavailable = t('Unavailable','Belum tersedia')
 const titles = {
-  launcher: ['url(/media/Madrid.jpg)','Madrid · 2018','Revived','Connect'],
-  modes: ['url(/media/Stadium.jpg)','Kyiv · 2018',t('Game','Mode'),t('modes','game')],
-  guide: ['url(/media/Barcelona.jpg)','Barcelona · 2018',t('Setup','Panduan'),t('guide','instalasi')],
+  launcher: ['url(/media/Madrid.jpg)','Santiago Bernabéu · 2018','Revived','Connect'],
+  modes: ['url(/media/Stadium.jpg)',t('Final night in Kyiv · 26 May 2018','Malam final di Kyiv · 26 Mei 2018'),t('Game','Mode'),t('modes','game')],
+  guide: ['url(/media/Barcelona.jpg)','Camp Nou · 2018',t('Setup','Panduan'),t('guide','instalasi')],
   download: ['var(--day)','Windows x64',t('Download','Unduh'),'launcher'],
   changelog: ['var(--night)','PES 2018 Revived',t('Release','Catatan'),t('notes','rilis')]
 }
