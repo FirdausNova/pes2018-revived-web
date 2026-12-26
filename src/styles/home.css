@@ -98,7 +98,7 @@
 @media(max-width:640px) {
   .landing .mast { min-height:65px; gap:16px }
   .landing nav { gap:16px }
-  .landing nav [aria-current] { display:none }
+
   .landing .language { padding:5px 9px }
   .kickoff {
     background:linear-gradient(0deg,#050e17 0%,#050d16c9 35%,transparent 68%),
@@ -118,7 +118,7 @@
   .finish .frame { padding-block:44px }
 }
 @media(max-width:480px) {
-  .landing .mast img { width:34px }
+
   .landing .mast,.landing nav { gap:clamp(9px,3.6vw,16px) }
   .metadata { font-size:13px }
   .headline { padding-top:100px }

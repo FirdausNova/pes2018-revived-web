@@ -1,88 +1,17 @@
 ---
 import Site from '../layouts/Site.astro'
-import '../styles/home.css'
+import Home from '../components/Home.astro'
+import Inside from '../components/Inside.astro'
+import { routes, path } from '../lib/routes'
 export function getStaticPaths() {
-  return (['en','id'] as const).flatMap(lang => (['home','download'] as const).map(page => ({
-    params: { route: [lang === 'id' && 'id', page === 'download' && 'download'].filter(Boolean).join('/') || undefined },
+  return (['en','id'] as const).flatMap(lang => routes.map(page => ({
+    params: { route: path(lang,page).slice(1,-1) || undefined },
     props: { lang, page }
   })))
 }
 const {lang,page} = Astro.props
-const t = (en:string,id:string) => lang === 'id' ? id : en
-const unavailable = t('Unavailable','Belum tersedia')
 ---
 <Site lang={lang} page={page}>
-  {page === 'home' ? <div class="installer">
-    <section class="kickoff">
-      <div class="frame">
-        <div class="headline" data-api="launcher">
-          <div class="kicker">{t('Online multiplayer','Multiplayer online')} · PC</div>
-          <h1>PES 2018<br/><em>Revived</em></h1>
-          <p>{t('Play PES 2018 online again. Challenge a friend or take the pitch with 22 players.', 'Main PES 2018 online lagi. Tantang temanmu atau main 11 lawan 11 di Team Play Lobby.')}</p>
-          <a class="action" data-download href={lang === 'id' ? '/id/download/' : '/download/'}>
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 2v13m-6-6 6 6 6-6M3 15v6h18v-6"/></svg>
-            {t('Download launcher','Unduh launcher')}
-          </a>
-          <div class="metadata">Windows x64 <span data-release-info aria-live="polite">{t("Launcher version","Versi launcher")} · {unavailable}</span></div>
-        </div>
-        <div class="baseline">
-          <dl data-api="status" aria-live="polite">
-            <div><dt>Server</dt><dd data-field="state">{unavailable}</dd></div>
-            <div data-server-detail hidden><dt>{t('Players online','Pemain online')}</dt><dd data-field="players">{unavailable}</dd></div>
-            <div data-server-detail hidden><dt>{t('Game version','Versi game')}</dt><dd data-field="game">{unavailable}</dd></div>
-          </dl>
-          <a href="#launcher">{t('Explore','Jelajahi')} <span>↓</span></a>
-        </div>
-      </div>
-    </section>
-    <section id="launcher">
-      <div class="frame split">
-        <a class="screen" href={'/media/connect-'+lang+'.png'}>
-          <img src={'/media/connect-'+lang+'.png'} width="1100" height="670" alt={t('View Revived Connect at full size','Lihat Revived Connect dalam ukuran penuh')}/>
-        </a>
-        <div class="copy">
-          <div class="kicker">Launcher · Windows x64</div>
-          <h2>Revived <em>Connect</em></h2>
-          <p>{t('Select PES2018.exe and check your connection to the server. Once the required updates are installed and the checks pass, choose Play.', 'Pilih PES2018.exe dan periksa koneksi ke server. Setelah pembaruan wajib terpasang dan koneksi siap, tekan Play.')}</p>
-          <p>{t('Pause and resume downloads, or use Verify & Repair to restore missing patch files.', 'Unduhan bisa dijeda dan dilanjutkan. Gunakan Verify & Repair untuk memulihkan file patch yang hilang.')}</p>
-          <a class="more" href={lang === 'id' ? '/id/download/' : '/download/'}>{t('Installation steps','Cara memasang launcher')} →</a>
-        </div>
-      </div>
-    </section>
-    <section id="modes">
-      <div class="frame split">
-        <div class="copy">
-          <div class="kicker">{t('8 online modes','8 mode online')}</div>
-          <h2>{t('From','Dari')} 1v1<br/><em>{t('to','hingga')} 11v11</em></h2>
-          <p>{t('Find a rival in Quick Match or invite a friend to a room in Friendly Match Lobby.', 'Cari lawan lewat Quick Match atau ajak teman masuk ke room di Friendly Match Lobby.')}</p>
-          <p>{t('In Team Play Lobby, choose your position, pick a captain and line up with up to 11 players on each side.', 'Di Team Play Lobby, tentukan posisi, pilih kapten, dan susun tim dengan maksimal 11 pemain di tiap sisi.')}</p>
-        </div>
-        <img class="pitch" src="/media/stadium-arrival.webp" alt="" loading="lazy"/>
-      </div>
-    </section>
-    <section class="finish">
-      <div class="frame">
-        <div>
-          <h2>{t('Ready for kick-off?', 'Siap bertanding?')}</h2>
-          <p>{t('Requires your own copy of PES 2018 PC', 'Perlu PES 2018 PC milikmu sendiri')} · Patch 1.05 · Data Pack 4.00</p>
-        </div>
-        <a class="action" href={lang === 'id' ? '/id/download/' : '/download/'}>{t('Download launcher','Unduh launcher')} <span>→</span></a>
-      </div>
-    </section>
-  </div> : <>
-    <section class="release" data-api="launcher"><div class="release-title"><h1>Revived<br/><em>Connect</em></h1><p>Windows x64</p></div>
-      <div class="release-data"><h2>{t('Launcher download','Unduhan launcher')}</h2>
-        <dl aria-live="polite">{[['version',t('Version','Versi')],['size',t('File size','Ukuran file')],['sha256','SHA-256']].map(([key,label])=><div><dt>{label}</dt><dd data-field={key}>{unavailable}</dd></div>)}</dl>
-        <a class="button" data-download hidden>{t('Download launcher','Unduh launcher')} ↓</a>
-      </div>
-    </section>
-    <section><h2>{t('Set up on Windows','Pengaturan di Windows')}</h2>
-      <ol>{[
-        t('Open the release in a writable folder. Keep Revived.json beside Revived.Connect.exe if supplied.', 'Buka rilis di folder yang bisa kamu tulisi. Letakkan Revived.json di samping Revived.Connect.exe jika disertakan.'),
-        t('Run Revived.Connect.exe, choose Connect, and select PES2018.exe when prompted.', 'Jalankan Revived.Connect.exe, pilih Connect, lalu pilih PES2018.exe jika diminta.'),
-        t('Check the server address before approving the connection changes. Choose Play when the launcher is ready.', 'Periksa alamat server sebelum menyetujui perubahan koneksi. Pilih Play saat launcher siap.')
-      ].map(step=><li>{step}</li>)}</ol>
-    </section>
-  </>}
+  {page === 'home' ? <Home lang={lang}/> : <Inside lang={lang} page={page}/>}
 </Site>
 <script>import '../lib/public-pages'</script>

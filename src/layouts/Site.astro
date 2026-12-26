@@ -3,30 +3,41 @@ import '@fontsource/barlow/latin-400.css'
 import '@fontsource/barlow/latin-700.css'
 import '@fontsource/barlow-condensed/latin-800-italic.css'
 import '../styles/site.css'
-interface Props { lang: 'en' | 'id'; page: 'home' | 'download' }
+import '../styles/home.css'
+import '../styles/inside.css'
+import {routes, labels, path, type Page, type Lang} from '../lib/routes'
+interface Props { lang: Lang; page: Page }
 const { lang, page } = Astro.props
 const id = lang === 'id'
-const prefix = id ? '/id/' : '/'
-const alternate = (id ? '/' : '/id/') + (page === 'download' ? 'download/' : '')
-const download = id ? 'Unduhan' : 'Download'
-const home = id ? 'Beranda' : 'Home'
+const other = id ? 'en' : 'id'
 ---
 <!doctype html>
 <html lang={lang}>
-<head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><meta name="theme-color" content="#101a20"/><link rel="icon" href="/revived.svg"/><title>{page === 'home' ? home : download} · PES 2018 Revived</title></head>
-<body class:list={{ landing: page === 'home' }}>
+<head>
+  <meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <meta name="theme-color" content="#101a20"/><link rel="icon" href="/revived.svg"/>
+  <title>{labels[lang][routes.indexOf(page)]} · PES 2018 Revived</title>
+</head>
+<body class="landing">
   <header><div class="wrap mast">
-    <a href={prefix}><picture>{page === 'home' && <source media="(max-width:480px)" srcset="/brand/r18-lime.svg"/>}<img src="/brand/r18-lockup.svg" alt="PES 2018 Revived" width="188" height="40"/></picture></a>
-    <nav aria-label={id ? 'Navigasi utama' : 'Main navigation'}>
-      <a href={prefix} aria-current={page === 'home' ? 'page' : undefined}>{home}</a>
-      {page === 'home' && <>
-        <a href="#launcher">Launcher</a>
-        <a href="#modes">{id ? 'Mode' : 'Modes'}</a>
-      </>}
-      <a href={prefix+'download/'} aria-current={page === 'download' ? 'page' : undefined}>{download}</a>
+    <a href={path(lang,'home')}><img src="/brand/r18-lockup.svg" alt="PES 2018 Revived" width="188" height="40"/></a>
+    <button class="toggle" aria-expanded="false" aria-controls="links">☰ Menu</button>
+    <nav id="links" aria-label={id ? 'Navigasi utama' : 'Main navigation'}>
+      {routes.map((route,i)=><a href={path(lang,route)} aria-current={page === route ? 'page' : undefined}>{labels[lang][i]}</a>)}
     </nav>
-    <a class="language" href={alternate} hreflang={id ? 'en' : 'id'} aria-label={id ? 'English' : 'Bahasa Indonesia'}>{id ? 'EN' : 'ID'}</a>
+    <a class="language" href={path(other,page)} hreflang={other} aria-label={id ? 'English' : 'Bahasa Indonesia'}>{other.toUpperCase()}</a>
   </div></header>
-  <main class:list={{ wrap: page !== 'home' }}><slot/></main>
-  <footer class="wrap">PES 2018 Revived <span> / </span> {id ? 'Proyek penggemar tidak resmi.' : 'Unofficial fan project.'}</footer>
+  <main><slot/></main>
+  <footer class="wrap">PES 2018 Revived <span> / </span> {id ? 'Proyek penggemar tidak resmi.' : 'Unofficial fan project.'}
+    <a href="/photos.txt">{id ? 'Kredit foto' : 'Photo credits'}</a>
+  </footer>
+  <script>
+    const toggle = document.querySelector<HTMLButtonElement>('.toggle')!
+    function close() { toggle.setAttribute('aria-expanded','false') }
+    toggle.onclick = () => toggle.setAttribute('aria-expanded',String(toggle.getAttribute('aria-expanded') !== 'true'))
+    document.addEventListener('keydown',e=>{
+      if(e.key==='Escape' && toggle.getAttribute('aria-expanded')==='true'){close();toggle.focus()}
+    })
+    document.addEventListener('click',e=>{if(e.target!==toggle) close()})
+  </script>
 </body></html>

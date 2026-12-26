@@ -7,11 +7,14 @@ async function json(url: URL) {
 }
 
 async function load() {
+  if (!document.querySelector('[data-api]')) return
   const config = await json(new URL('/config.json', location.origin))
   if (typeof config?.apiBaseUrl !== 'string' || !config.apiBaseUrl.trim()) return
   const base = new URL(config.apiBaseUrl, location.origin)
   if (!['https:', 'http:'].includes(base.protocol) || base.username || base.password || base.search || base.hash) return
   base.pathname = base.pathname.replace(/\/+$/, '') + '/'
+  const log = document.querySelector<HTMLElement>('[data-api=changelog]')
+  if (log) return showChanges(log, await json(new URL('changelog',base)))
   const status = document.querySelector<HTMLElement>('[data-api=status]')
   if (status) watchStatus(status, new URL('status',base))
   const root = document.querySelector<HTMLElement>('[data-api=launcher]')!
@@ -73,3 +76,50 @@ function watchStatus(root: HTMLElement, url: URL) {
   refresh()
 }
 void load().catch(() => { /* Keep the localized unavailable state. */ })
+
+function showChanges(root: HTMLElement, data: {ok?:boolean; items?:unknown; announcements?:unknown}) {
+  if (data?.ok !== true) return
+  function render(selector:string, rows:unknown, empty:string, release:boolean) {
+    if (!Array.isArray(rows)) return
+    const target = root.querySelector(selector)!
+    const fragment = document.createDocumentFragment()
+    for (const row of rows) {
+      if (!row || typeof row !== 'object') continue
+      const article = document.createElement('article')
+      const title = document.createElement('h3')
+      if (release) {
+        if (typeof row.component !== 'string' || typeof row.version !== 'string' || !Array.isArray(row.entries)) continue
+        title.textContent = row.component + ' ' + row.version
+      } else {
+        if (typeof row.title !== 'string' || typeof row.body !== 'string') continue
+        title.textContent = row.title
+      }
+      article.append(title)
+      if (typeof row.published_at === 'string' && Number.isFinite(Date.parse(row.published_at))) {
+        const time = document.createElement('time')
+        time.dateTime = row.published_at
+        time.textContent = new Date(row.published_at).toLocaleDateString(id?'id-ID':'en-GB',{dateStyle:'long'})
+        article.append(time)
+      }
+      if (release) {
+        const list = document.createElement('ul')
+        for (const entry of row.entries) {
+          if (typeof entry !== 'string') continue
+          const line = document.createElement('li')
+          line.textContent = entry
+          list.append(line)
+        }
+        article.append(list)
+      } else {
+        const body = document.createElement('p')
+        body.textContent = row.body
+        article.append(body)
+      }
+      fragment.append(article)
+    }
+    if (!rows.length) target.textContent = empty
+    else if (fragment.childElementCount) target.replaceChildren(fragment)
+  }
+  render('[data-items]',data.items,id?'Belum ada catatan rilis.':'No releases yet.',true)
+  render('[data-news]',data.announcements,id?'Belum ada pengumuman.':'No announcements yet.',false)
+}
