@@ -1,5 +1,6 @@
 ---
 import Site from '../layouts/Site.astro'
+import '../styles/home.css'
 export function getStaticPaths() {
   return (['en','id'] as const).flatMap(lang => (['home','download'] as const).map(page => ({
     params: { route: [lang === 'id' && 'id', page === 'download' && 'download'].filter(Boolean).join('/') || undefined },
@@ -11,18 +12,39 @@ const t = (en:string,id:string) => lang === 'id' ? id : en
 const unavailable = t('Unavailable','Belum tersedia')
 ---
 <Site lang={lang} page={page}>
-  {page === 'home' ? <>
+  {page === 'home' ? <div class="dashboard" data-api="status">
+    <div class="opening">
+    <div class="pitch">
     <section class="hero">
-      <h1>PES 2018<br/><em>Revived</em></h1>
+      <div class="eyebrow">Revived Connect</div>
+      <h1>PES 2018 <em>Revived</em></h1>
       <p>{t('Play PES 2018 online on PC. Connect to the community server with Revived Connect.', 'Main PES 2018 online di PC. Hubungkan game ke server komunitas lewat Revived Connect.')}</p>
       <a class="button" href={lang === 'id' ? '/id/download/' : '/download/'}>{t('Get the launcher','Unduh launcher')} <span aria-hidden="true">→</span></a>
     </section>
-    <section data-api="status"><h2>{t('Server status','Status server')}</h2>
       <dl class="facts" aria-live="polite">{[
-        ['state',t('Connection','Koneksi')],['players',t('Players online','Pemain online')],['game',t('Game version','Versi game')]
+        ['state',t('Server status','Status server')],['players',t('Players online','Pemain online')],['game',t('Game version','Versi game')]
       ].map(([key,label])=><div><dt>{label}</dt><dd data-field={key}>{unavailable}</dd></div>)}</dl>
-    </section>
-  </> : <>
+    </div>
+    <div class="activity">
+      {([['live',t('Live matches','Laga langsung')],['lobbies',t('Active lobbies','Lobi aktif')]]).map(([key,label])=>
+        <section class="panel"><h2>{label}<span data-total={key}></span></h2><div class="feed" data-feed={key}>{unavailable}</div></section>)}
+    </div>
+    </div>
+    <div class="boards">
+      <section class="panel"><h2>{t('Recent results','Hasil terbaru')}</h2><div class="feed" data-feed="results">{unavailable}</div></section>
+      <section class="panel"><h2>{t('Top 5 rankings','Peringkat 5 besar')}</h2>
+        <div class="rank-head">Online Divisions <span>{t('Points','Poin')}</span></div>
+        <div class="feed" data-feed="rankings">{unavailable}</div>
+      </section>
+      <section class="panel"><h2>{t('Top players','Pemain terbaik')}</h2>
+        <div class="metrics" role="group" aria-label={t('Player statistics','Statistik pemain')}>
+          {([['active',t('Most active','Teraktif')],['goals',t('Goals','Gol')],['defence',t('Defence','Pertahanan')]]).map(([key,label])=>
+            <button data-metric={key} aria-pressed={key==='active'}>{label}</button>)}
+        </div>
+        <div class="feed" data-feed="leaderboards">{unavailable}</div>
+      </section>
+    </div>
+  </div> : <>
     <section class="release" data-api="launcher"><div class="release-title"><h1>Revived<br/><em>Connect</em></h1><p>Windows x64</p></div>
       <div class="release-data"><h2>{t('Launcher download','Unduhan launcher')}</h2>
         <dl aria-live="polite">{[['version',t('Version','Versi')],['size',t('File size','Ukuran file')],['sha256','SHA-256']].map(([key,label])=><div><dt>{label}</dt><dd data-field={key}>{unavailable}</dd></div>)}</dl>

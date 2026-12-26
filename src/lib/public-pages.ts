@@ -1,3 +1,4 @@
+import { startHome } from './home'
 const id = document.documentElement.lang === 'id'
 
 async function json(url: URL) {
@@ -13,19 +14,12 @@ async function load(root: HTMLElement) {
   if (!['https:', 'http:'].includes(base.protocol) || base.username || base.password || base.search || base.hash) return
   const endpoint = root.dataset.api
   if (endpoint !== 'status' && endpoint !== 'launcher') return
+  if (endpoint === 'status') return startHome(root, base, json)
   base.pathname = base.pathname.replace(/\/+$/, '') + '/' + endpoint
   const data = await json(base)
   if (data?.ok !== true) return
   function show(field: string, text: string) {
     root.querySelector<HTMLElement>('[data-field="' + field + '"]')!.textContent = text
-  }
-  if (endpoint === 'status') {
-    if (data.status === 'online') show('state', 'Online')
-    if (data.status === 'maintenance') show('state', id ? 'Pemeliharaan' : 'Maintenance')
-    if (Number.isSafeInteger(data.counts?.online_players) && data.counts.online_players >= 0)
-      show('players', data.counts.online_players.toLocaleString(id ? 'id-ID' : 'en-GB'))
-    if (typeof data.versions?.game === 'string' && data.versions.game.trim()) show('game', data.versions.game)
-    return
   }
   const release = data.release
   if (typeof release?.latest_version !== 'string' || !release.latest_version.trim() ||
@@ -43,3 +37,4 @@ async function load(root: HTMLElement) {
 }
 const root = document.querySelector<HTMLElement>('[data-api]')
 if (root) void load(root).catch(() => { /* Keep the localized unavailable state. */ })
+
