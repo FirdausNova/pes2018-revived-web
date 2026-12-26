@@ -11,6 +11,7 @@ interface Props { lang: Lang; page: Page }
 const { lang, page } = Astro.props
 const id = lang === 'id'
 const other = id ? 'en' : 'id'
+const languageLabel = id ? 'ID · Ganti ke bahasa Inggris' : 'EN · Switch to Indonesian'
 ---
 <!doctype html>
 <html lang={lang}>
@@ -26,11 +27,11 @@ const other = id ? 'en' : 'id'
     <nav id="links" aria-label={id ? 'Navigasi utama' : 'Main navigation'}>
       {routes.map((route,i)=><a href={path(lang,route)} aria-current={page === route ? 'page' : undefined}>{labels[lang][i]}</a>)}
     </nav>
-    <a class="language" href={path(other,page)} hreflang={other} aria-label={id ? 'English' : 'Bahasa Indonesia'}>
+    <a class="language" href={path(other,page)} hreflang={other} aria-label={languageLabel} title={languageLabel}>
       <svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
         <circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4" ry="10"/><path d="M2 12h20"/>
       </svg>
-      {other.toUpperCase()}
+      {lang.toUpperCase()}
     </a>
   </div></header>
   <main><slot/></main>
