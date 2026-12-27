@@ -18,7 +18,7 @@ const metrics = [
   </section>
   <div class="frame">
     <div class="session-bar">
-      <span id="notice" role="status">{t('Checking session…','Memeriksa sesi…')}</span>
+      <span id="notice" role="status" aria-busy="true">{t('Connecting account…','Menghubungkan akun…')}</span>
       <button id="logout" hidden>{t('Sign out','Keluar')}</button>
     </div>
     <section id="entry" hidden>
@@ -69,6 +69,14 @@ const metrics = [
     display:flex; align-items:center; justify-content:space-between; gap:14px; border-bottom:1px solid #ffffff26; padding:16px 0
   }
   .session-bar { color:var(--muted) }
+  #notice[aria-busy=true]::before {
+    content:''; display:inline-block; width:14px; height:14px; margin-right:10px;
+    border:2px solid #ffffff44; border-top-color:var(--lime); border-radius:50%; vertical-align:middle;
+  }
+  @media(prefers-reduced-motion:no-preference) {
+    #notice[aria-busy=true]::before { animation:spin .8s linear infinite }
+    @keyframes spin { to { transform:rotate(360deg) } }
+  }
   .session-bar button { color:var(--lime); background:none; padding:9px 0; white-space:nowrap }
   #entry,#player { display:grid; grid-template-columns:minmax(0,38fr) minmax(0,56fr); gap:6%; padding:clamp(38px,5vw,86px) 0; align-items:start }
   #entry { align-items:center }

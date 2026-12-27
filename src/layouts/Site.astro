@@ -17,11 +17,17 @@ const languageLabel = id ? 'ID · Ganti ke bahasa Inggris' : 'EN · Switch to In
 <html lang={lang}>
 <head>
   {page === 'account' && <script is:inline>
-    if (location.hash || location.search) {
+    function takeLauncherLink() {
       const code = new URLSearchParams(location.hash.slice(1)).get('code')
+      if (code === null && !location.search) return
       history.replaceState(null, '', location.pathname)
-      if (code !== null) window.revivedLoginCode = code
+      if (code !== null) {
+        window.revivedLoginCode = code
+        window.dispatchEvent(new Event('revived:login'))
+      }
     }
+    window.addEventListener('hashchange', takeLauncherLink)
+    takeLauncherLink()
   </script>}
   <meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
   <meta name="theme-color" content="#101a20"/><link rel="icon" href="/revived.svg"/>

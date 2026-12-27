@@ -45,12 +45,15 @@ class AccountTest(ServerTestCase):
             browser = await pw.chromium.launch(channel=os.getenv("TEST_BROWSER", "msedge"))
             page = await browser.new_page(reduced_motion="reduce")
             await page.route("**/config.json", lambda r: r.fulfill(json={"apiBaseUrl": api}))
-            for route, width, name in [("/id/account", 1440, "José"), ("/account", 390, "Fútbol")]:
-                await page.set_viewport_size({"width": width, "height": 900})
-                # Simulate the launcher's request. The site itself never requests a code.
-                response = await page.request.post(api + "/auth/code", data={"steam_id": player_id})
+            async def mint(identity=player_id):
+                # Only the launcher requests codes. Never include credentials in assertions.
+                response = await page.request.post(api + "/auth/code", data={"steam_id": identity})
                 self.assertEqual(response.status, 200)
-                link = origin + route + "#code=" + (await response.json())["code"]
+                return (await response.json())["code"]
+
+            for route, width, name in [("/id/account/", 1440, "José"), ("/account", 390, "Fútbol")]:
+                await page.set_viewport_size({"width": width, "height": 900})
+                link = origin + route + "#code=" + await mint()
                 await page.goto(link)
                 await expect(page.locator("#name")).to_be_visible()
                 self.assertFalse(await page.evaluate("Boolean(location.hash)"))
@@ -72,6 +75,65 @@ class AccountTest(ServerTestCase):
                     await page.goto(link)
                 self.assertEqual((await replay.value).status, 401)
                 await expect(page.locator("#entry")).to_be_visible()
+                await expect(page.locator("#notice")).to_have_text(
+                    "Buka lagi dari launcher" if route.startswith("/id/") else "Open again from the launcher"
+                )
+
+            # Keep the document alive throughout these handoffs, including after a 401.
+            await page.goto(origin + "/id/account/")
+            await expect(page.locator("#entry")).to_be_visible()
+            await page.evaluate("window.sameDocument = true")
+            exchanges = []
+            page.on("request", lambda req: exchanges.append(1)
+                    if req.url.endswith("/auth/exchange") and req.method == "POST" else None)
+
+            async def change_hash(code):
+                await page.evaluate("code => { location.hash = 'code=' + encodeURIComponent(code) }", code)
+                await page.wait_for_function("!location.hash && !window.revivedLoginCode")
+                self.assertTrue(await page.evaluate("window.sameDocument === true"))
+
+            await change_hash(await mint())
+            await expect(page.locator("#name")).to_be_visible()
+            self.assertEqual(len(exchanges), 1)
+            await page.evaluate("window.originalSession = sessionStorage.getItem('revived.session')")
+            for status in [429, 503, None]:
+                async def interrupt(request):
+                    if status is None:
+                        await request.abort()
+                    else:
+                        await request.fulfill(status=status, json={"ok": False})
+
+                await page.route("**/auth/exchange", interrupt)
+                await change_hash("intercepted")
+                await expect(page.locator("#notice")).to_have_text("Coba lagi sebentar")
+                self.assertTrue(await page.evaluate(
+                    "!!window.originalSession && window.originalSession === sessionStorage.getItem('revived.session')"
+                ))
+                await page.unroute("**/auth/exchange", interrupt)
+
+            await page.evaluate("delete window.originalSession")
+            await change_hash(await mint("76561197960267639"))
+            await expect(page.locator("#name")).to_have_value("RivalFC")
+            self.assertEqual(len(exchanges), 5)
+            await page.route("**/me/name", lambda r: r.fulfill(status=401, json={"ok": False}))
+            await page.fill("#name", "NewName")
+            await page.click("#rename button")
+            await expect(page.locator("#notice")).to_have_text("Buka lagi dari launcher")
+            self.assertEqual(await page.evaluate("sessionStorage.length"), 0)
+            await expect(page.locator("#entry")).to_be_visible()
+            await change_hash(await mint("76561197960267639"))
+            await expect(page.locator("#name")).to_have_value("RivalFC")
+            self.assertEqual(len(exchanges), 6)
+            await page.route("**/me/profile", lambda r: r.fulfill(status=429, json={"ok": False}))
+            await page.reload()
+            await expect(page.locator("#notice")).to_have_text("Coba lagi sebentar")
+            await page.unroute("**/me/profile")
+            await page.clock.install()
+            await page.reload()
+            await expect(page.locator("#name")).to_have_value("RivalFC")
+            await page.clock.fast_forward(3_601_000)
+            await expect(page.locator("#notice")).to_have_text("Buka lagi dari launcher")
+            self.assertEqual(await page.evaluate("sessionStorage.length"), 0)
             await browser.close()
 
 
