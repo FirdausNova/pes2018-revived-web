@@ -1,18 +1,10 @@
+import {apiBase, json} from './api'
 const id = document.documentElement.lang === 'id'
-
-async function json(url: URL) {
-  const response = await fetch(url, { cache: 'no-store', credentials: 'omit', signal: AbortSignal.timeout(8000) })
-  if (!response.ok) throw new Error('Unavailable')
-  return response.json()
-}
 
 async function load() {
   if (!document.querySelector('[data-api]')) return
-  const config = await json(new URL('/config.json', location.origin))
-  if (typeof config?.apiBaseUrl !== 'string' || !config.apiBaseUrl.trim()) return
-  const base = new URL(config.apiBaseUrl, location.origin)
-  if (!['https:', 'http:'].includes(base.protocol) || base.username || base.password || base.search || base.hash) return
-  base.pathname = base.pathname.replace(/\/+$/, '') + '/'
+  const base = await apiBase()
+  if (!base) return
   const log = document.querySelector<HTMLElement>('[data-api=changelog]')
   if (log) return showChanges(log, await json(new URL('changelog',base)))
   const status = document.querySelector<HTMLElement>('[data-api=status]')

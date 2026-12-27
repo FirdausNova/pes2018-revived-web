@@ -1,6 +1,6 @@
 ---
 import {path, type Lang, type Page} from '../lib/routes'
-interface Props { lang:Lang; page:Exclude<Page,'home'> }
+interface Props { lang:Lang; page:Exclude<Page,'home'|'account'> }
 const {lang,page} = Astro.props
 const t = (en:string,id:string) => lang === 'id' ? id : en
 const unavailable = t('Unavailable','Belum tersedia')

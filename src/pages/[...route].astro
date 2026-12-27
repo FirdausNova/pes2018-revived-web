@@ -1,5 +1,6 @@
 ---
 import Site from '../layouts/Site.astro'
+import Account from '../components/Account.astro'
 import Home from '../components/Home.astro'
 import Inside from '../components/Inside.astro'
 import { routes, path } from '../lib/routes'
@@ -12,6 +13,6 @@ export function getStaticPaths() {
 const {lang,page} = Astro.props
 ---
 <Site lang={lang} page={page}>
-  {page === 'home' ? <Home lang={lang}/> : <Inside lang={lang} page={page}/>}
+  {page === 'home' ? <Home lang={lang}/> : page === 'account' ? <Account lang={lang}/> : <Inside lang={lang} page={page}/>}
 </Site>
 <script>import '../lib/public-pages'</script>

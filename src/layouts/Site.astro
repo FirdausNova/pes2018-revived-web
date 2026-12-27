@@ -16,6 +16,13 @@ const languageLabel = id ? 'ID · Ganti ke bahasa Inggris' : 'EN · Switch to In
 <!doctype html>
 <html lang={lang}>
 <head>
+  {page === 'account' && <script is:inline>
+    if (location.hash || location.search) {
+      const code = new URLSearchParams(location.hash.slice(1)).get('code')
+      history.replaceState(null, '', location.pathname)
+      if (code !== null) window.revivedLoginCode = code
+    }
+  </script>}
   <meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
   <meta name="theme-color" content="#101a20"/><link rel="icon" href="/revived.svg"/>
   <title>{labels[lang][routes.indexOf(page)]} · PES 2018 Revived</title>
