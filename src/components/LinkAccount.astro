@@ -1,0 +1,55 @@
+---
+import { path, type Lang } from '../lib/routes'
+interface Props { lang: Lang }
+const { lang } = Astro.props
+const t = (en:string, id:string) => lang === 'id' ? id : en
+const issues = [
+  [
+    t('No active game session', 'Belum ada sesi game aktif'),
+    t('Sign in to PES 2018, keep the game open, then select Profile ↗ again.', 'Login di PES 2018, biarkan game terbuka, lalu pilih Profil ↗ lagi.')
+  ],
+  [
+    t('Multiple accounts active on this network', 'Beberapa akun aktif di jaringan ini'),
+    t('Try again when yours is the only game account signed in on this network.', 'Coba lagi saat hanya akunmu yang login di game pada jaringan ini.')
+  ],
+  [
+    t('Account or Player ID already linked', 'Akun atau ID Pemain sudah tertaut'),
+    t('If the account is linked to another Player ID or your Player ID is linked to another account, contact the server admin.', 'Jika akun tertaut ke ID Pemain lain atau ID Pemainmu tertaut ke akun lain, hubungi admin server.')
+  ]
+]
+---
+<section id="link-account" aria-labelledby="link-title" tabindex="-1">
+  <div class="frame">
+    <div>
+      <div class="kicker">Revived Connect</div>
+      <h2 id="link-title">{t('Link','Hubungkan')} <em>{t('account','akun')}</em></h2>
+      <p>{t('You need the latest version of Revived Connect.', 'Gunakan Revived Connect versi terbaru untuk menghubungkan akun.')}</p>
+      <a class="more" href={path(lang,'download')}>{t('Download launcher','Unduh launcher')} ↓</a>
+    </div>
+    <div>
+      <ol>
+        <li>{t('Sign in to PES 2018 and leave the game open.', 'Login di PES 2018 dan biarkan game tetap terbuka.')}</li>
+        <li>{t('In the launcher, open ', 'Di launcher, buka ')}<strong>{t('Settings → Profile ↗','Setelan → Profil ↗')}</strong>.</li>
+        <li>{t('If prompted, select ', 'Jika diminta, pilih ')}<strong>{t('Link account','Hubungkan akun')}</strong>.
+          {t(' Check the player name. Select ', ' Periksa nama pemain. Klik ')}<strong>{t('Yes','Ya')}</strong>{t(' only if the name is yours.', ' hanya jika namanya sesuai dengan akunmu.')}</li>
+        <li>{t('The portal opens automatically in your browser. Check your profile and match stats in My Account.', 'Portal terbuka otomatis di browser. Cek profil dan statistik laga di Akun Saya.')}</li>
+      </ol>
+      <h3>{t('Common issues','Masalah umum')}</h3>
+      {issues.map(([title,answer])=><details><summary>{title}</summary><p>{answer}</p></details>)}
+    </div>
+  </div>
+</section>
+<style>
+  #link-account { background:#0e1c26; border-top:3px solid var(--lime) }
+  .frame { display:grid; grid-template-columns:38% 56%; gap:6%; padding-block:clamp(44px,6vw,90px) }
+  h2 { overflow-wrap:anywhere }
+  ol { font-size:clamp(17px,1.35vw,21px) }
+  li:first-child { margin-top:0 }
+  li::marker,h3 { color:var(--lime); font-weight:700 }
+  h3 { margin:32px 0 8px; font-size:22px }
+  details { border-top:1px solid #435462; padding-block:14px }
+  summary { cursor:pointer; font-size:18px; font-weight:700 }
+  summary::marker,summary:hover { color:var(--lime) }
+  details p { margin:10px 0 0 }
+  @media(max-width:820px) { .frame { grid-template-columns:1fr; gap:32px } }
+</style>

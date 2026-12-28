@@ -25,7 +25,8 @@ const metrics = [
       <div>
         <div class="kicker">{t('Player access','Akses pemain')}</div>
         <h2>{t('Sign in via','Masuk lewat')} <em>Revived Connect</em></h2>
-        <p>{t('In the launcher, open Settings and select Profile. Use the browser tab it opens. Each sign-in link works once and expires after 60 seconds.', 'Di launcher, buka Setelan lalu pilih Profil. Gunakan tab browser yang terbuka. Tautan masuk hanya berlaku sekali selama 60 detik.')}</p>
+        <p>{t('Stay signed in to PES 2018. In the latest version of Revived Connect, open ', 'Tetap login di PES 2018. Di Revived Connect versi terbaru, buka ')}<strong>{t('Settings → Profile ↗','Setelan → Profil ↗')}</strong>.</p>
+        <a class="more" href={path(lang,'guide')+'#link-account'}>{t('Link account','Hubungkan akun')} →</a>
         <a href={path(lang,'download')} class="action">{t('Download launcher','Unduh launcher')} ↓</a>
       </div>
       <a class="screen" href={'/media/settings-'+lang+'.png'}><img src={'/media/settings-'+lang+'.png'} width="1100" height="670" alt={t('Profile in launcher settings','Profil di Setelan launcher')}/></a>
@@ -80,6 +81,7 @@ const metrics = [
   .session-bar button { color:var(--lime); background:none; padding:9px 0; white-space:nowrap }
   #entry,#player { display:grid; grid-template-columns:minmax(0,38fr) minmax(0,56fr); gap:6%; padding:clamp(38px,5vw,86px) 0; align-items:start }
   #entry { align-items:center }
+  #entry .more { display:block; width:fit-content; margin-bottom:24px }
   #player aside { padding:clamp(20px,2.5vw,45px) }
   #player h2#player-name { text-transform:none; color:var(--lime); font-size:clamp(34px,3vw,54px) }
   #profile div { flex-wrap:wrap; padding:10px 0 }
