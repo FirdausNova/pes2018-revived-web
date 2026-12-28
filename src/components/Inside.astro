@@ -1,0 +1,112 @@
+---
+import {path, type Lang, type Page} from '../lib/routes'
+import LinkAccount from './LinkAccount.astro'
+interface Props { lang:Lang; page:Exclude<Page,'home'|'account'> }
+const {lang,page} = Astro.props
+const t = (en:string,id:string) => lang === 'id' ? id : en
+const unavailable = t('Unavailable','Belum tersedia')
+const titles = {
+  launcher: ['url(/media/Madrid.jpg)','Santiago Bernabéu · 2018','Revived','Connect'],
+  modes: ['url(/media/Stadium.jpg)',t('Final night in Kyiv · 26 May 2018','Malam final di Kyiv · 26 Mei 2018'),t('Game','Mode'),t('modes','game')],
+  guide: ['url(/media/Barcelona.jpg)','Camp Nou · 2018',t('Setup','Panduan'),t('guide','instalasi')],
+  download: ['var(--day)','Windows x64',t('Download','Unduh'),'launcher'],
+  changelog: ['var(--night)','PES 2018 Revived',t('Release','Catatan'),t('notes','rilis')]
+}
+const [photo,tag,title,accent]=titles[page]
+const features = [
+  ['connect',t('Home','Beranda'),t('Select your game folder and press Connect. Check the server address before approving the Windows prompt. When all checks pass, select Play.', 'Pilih folder game lalu tekan Connect. Periksa alamat server sebelum menyetujui permintaan Windows. Setelah semua pemeriksaan berhasil, tekan Play.')],
+  ['connection',t('Network','Koneksi'),t('Open Network to check HTTP, Gate and STUN separately. The GameRelay port is listed for reference.','Buka Koneksi untuk memeriksa HTTP, Gate, dan STUN satu per satu. Nomor port GameRelay juga ditampilkan sebagai referensi.')],
+  ['downloads','Patch Manager',t('Close PES before installing a patch. Pause and resume downloads here, or choose Verify & Repair to restore missing or modified packages.','Tutup PES sebelum memasang patch. Di sini kamu bisa menjeda dan melanjutkan unduhan, atau memilih Verify & Repair untuk memulihkan paket yang hilang atau berubah.')],
+  ['activity',t('Activity','Aktivitas'),t('Look for an open lobby before starting PES. Check which games are live and catch up on recent results in the launcher.','Cari lobi yang terbuka sebelum menjalankan PES. Lihat laga yang berlangsung dan hasil terbaru langsung di launcher.')],
+  ['matches',t('Matches','Laga'),t('Select Tournaments to check the schedule. Switch between Live and Results to follow a match from kick-off to the final whistle.','Buka Turnamen untuk melihat jadwal. Pindah dari tab Berlangsung ke Hasil akhir untuk mengikuti laga sampai peluit panjang.')],
+  ['rankings',t('Rankings','Peringkat'),t('Choose Online Divisions, myClub PvP or myClub VS COM. Each tab keeps its own standings.','Pilih Divisi Online, myClub PvP, atau myClub VS COM. Setiap tab menampilkan klasemen tersendiri.')],
+  ['news',t('Revived news','Kabar Revived'),t('Open the news strip on Home. Select a headline to read a server announcement or check what changed in a release.','Buka Kabar Revived di Beranda. Pilih judul untuk membaca pengumuman server atau melihat perubahan di rilis terbaru.')],
+  ['settings',t('Settings','Setelan'),t('Change the language, locate PES after moving your game folder, or check for a launcher update. Disconnect restores the saved HOSTS file if it has not been edited since.','Ganti bahasa, pilih ulang lokasi PES setelah memindahkan folder game, atau cek pembaruan launcher. Disconnect memulihkan cadangan HOSTS jika file belum diubah lagi.')]
+]
+const modes = [
+  ['Friendly Match Lobby','1v1',t('Create a room and tell your friend which lobby to open. Use chat to agree on the match and save your game plan before kick-off.','Buat room dan beri tahu temanmu lobi yang harus dibuka. Sepakati laga lewat chat dan simpan taktik sebelum kick-off.')],
+  ['Quick Match','1v1',t('Start matchmaking to find an opponent automatically. Your Elo rating carries over to the next match.','Mulai pencarian lawan otomatis. Rating Elo kamu terbawa ke pertandingan berikutnya.')],
+  ['Online Divisions','D12 → D1',t('Choose a team and play a ten-match season. Earn points to climb from Division 12 towards Division 1.','Pilih tim dan jalani musim berisi sepuluh pertandingan. Kumpulkan poin untuk naik dari Divisi 12 menuju Divisi 1.')],
+  ['Online Competition',t('Cup','Piala'),t('Enter a cup in the game and play the qualifiers. Reach the last 16 to compete in the knockout rounds.','Ikuti turnamen di game dan mainkan babak kualifikasi. Masuk 16 besar untuk melaju ke fase gugur.')],
+  ['PES LEAGUE','1v1',t('Choose an event and play with balanced player attributes. Your results count towards the event standings.','Pilih event dan bertanding dengan atribut pemain yang disetarakan. Hasilmu ikut menentukan posisi di klasemen event.')],
+  ['Online Co-op',t('Teamwork','Kerja sama'),t('Choose Casual for a shared match or play with your clan. You can also take your myClub squad into Co-op.','Pilih Casual untuk main bersama atau bertanding dengan klanmu. Kamu juga bisa membawa skuad myClub ke Co-op.')],
+  ['myClub','PvP / VS COM',t('Recruit through agents and auctions, then build your squad. Enter a cup or a division against other players or the computer.','Rekrut pemain lewat agen dan lelang, lalu susun skuadmu. Ikuti piala atau divisi melawan pemain lain atau komputer.')],
+  ['Team Play Lobby','11v11',t('Join a side and choose a position. Pick captains and use team chat to organise up to 22 players.','Pilih tim dan posisi bermain. Tentukan kapten dan atur strategi lewat chat tim dengan total hingga 22 pemain.')]
+]
+const steps = [
+  [t('Check your game','Periksa game'),t('Use your own copy of PES 2018 PC with Patch 1.05 and Data Pack 4.00. Check the versions on the title screen.','Gunakan PES 2018 PC milikmu dengan Patch 1.05 dan Data Pack 4.00. Cek versinya di layar judul game.')],
+  [t('Get Revived Connect','Unduh Revived Connect'),t('Save the launcher to a writable folder. Extract it if packaged as an archive. Keep Revived.json beside Revived.Connect.exe if supplied.','Simpan launcher di folder yang bisa kamu tulisi. Ekstrak jika berupa arsip. Jika ada Revived.json, letakkan di samping Revived.Connect.exe.')],
+  [t('Connect to the server','Hubungkan ke server'),t('Run Revived.Connect.exe and choose Connect. Select PES2018.exe when prompted. Verify the server address before approving HOSTS changes and administrator access.','Jalankan Revived.Connect.exe dan tekan Connect. Pilih PES2018.exe jika diminta. Pastikan alamat server benar sebelum menyetujui perubahan HOSTS dan akses administrator.')],
+  [t('Install updates','Pasang pembaruan'),t('Close the game. If Update appears on Home, confirm it and wait for required packages to finish installing.','Tutup game. Jika tombol Update muncul di Beranda, konfirmasi dan tunggu hingga semua paket wajib selesai dipasang.')],
+  [t('Kick off','Mulai bermain'),t('Once Play is available, select it to start PES. Open Friendly Match Lobby for a game with a friend or Quick Match for automatic matchmaking.','Saat tombol Play aktif, tekan untuk menjalankan PES. Buka Friendly Match Lobby untuk bermain bersama teman atau Quick Match untuk mencari lawan otomatis.')]
+]
+const faq = [
+  [t('Why is Play unavailable?','Kenapa Play belum aktif?'),t('Check the launcher version, required patches and HOSTS entries. In Network, check HTTP and Gate. If version information is unavailable, use Check again when the server returns.','Cek versi launcher, patch wajib, dan entri HOSTS. Periksa HTTP dan Gate di Koneksi. Jika informasi versi belum tersedia, pilih Cek lagi setelah server kembali online.')],
+  [t('Can I play offline?','Bisa main offline?'),t('Choose your game folder and select Play Offline before starting updates. This leaves HOSTS unchanged. Select offline mode in PES if prompted.','Pilih folder game lalu tekan Play Offline sebelum memulai pembaruan. HOSTS tidak akan diubah. Pilih mode offline di PES jika diminta.')],
+  [t('How do I restore my connection settings?','Bagaimana cara memulihkan pengaturan koneksi?'),t('Use Disconnect on Home or in Settings. Closing the launcher alone leaves the mappings active. If another app has changed HOSTS, automatic recovery is skipped to preserve those edits.','Tekan Disconnect di Beranda atau Setelan. Menutup launcher saja tetap membiarkan pengaturan aktif. Jika aplikasi lain mengubah HOSTS, pemulihan otomatis dilewati untuk menjaga perubahan itu.')],
+  [t('How do I repair a patch?','Bagaimana cara memperbaiki patch?'),t('Close PES, open Downloads and select Verify & Repair. Choose the packages to restore and confirm. A matching copy must exist in the cache or catalogue.','Tutup PES, buka Unduhan, lalu pilih Verify & Repair. Pilih paket yang ingin dipulihkan dan konfirmasi. Salinan yang sesuai harus tersedia di cache atau katalog.')]
+]
+---
+<div class="installer inside">
+  <section class="banner" style={{'--photo':photo}}>
+    <div class="frame">
+      <div class="kicker">{tag}</div>
+      <h1>{title} <em>{accent}</em></h1>
+      {page==='guide' && <a class="more" href="#link-account">{t('Link account','Hubungkan akun')} ↓</a>}
+    </div>
+  </section>
+  {page==='launcher' && <>
+    <div class="jump frame">{features.map(([key,name])=><a href={'#'+key}>{name}</a>)}</div>
+    {features.map(([key,name,body],i)=>
+      <section class="feature" id={key}>
+        <div class="frame split">
+          <a class="screen" href={'/media/'+key+'-'+lang+'.png'}>
+            <img loading={i?'lazy':'eager'} src={'/media/'+key+'-'+lang+'.png'} width="1100" height="670" alt={name+' · '+t('View full size','Lihat ukuran penuh')}/>
+          </a>
+          <div class="copy"><div class="kicker">0{i+1} / 08</div><h2>{name}</h2><p>{body}</p></div>
+        </div>
+      </section>
+    )}
+  </>}
+  {page==='modes' && <div class="frame roster">
+    {modes.map(([name,type,body],i)=><article>
+      <div class="kicker">0{i+1} · {type}</div><h2>{name}</h2><p>{body}</p>
+    </article>)}
+  </div>}
+  {page==='guide' && <>
+    <div class="frame instructions">
+      {steps.map(([name,body],i)=><article><em>0{i+1}</em><div><h2>{name}</h2><p>{body}</p>
+        {i===1 && <a class="more" href={path(lang,'download')}>{t('Download launcher','Unduh launcher')} ↓</a>}
+      </div></article>)}
+    </div>
+    <LinkAccount lang={lang}/>
+    <section class="questions"><div class="frame">
+      <h2>FAQ</h2>
+      <div>{faq.map(([question,answer])=><details><summary>{question}</summary><p>{answer}</p></details>)}</div>
+    </div></section>
+  </>}
+  {page==='download' && <div class="frame package">
+    <section data-api="launcher">
+      <div class="kicker">Windows x64</div>
+      <h2>Revived <em>Connect</em></h2>
+      <dl aria-live="polite">
+        {[['version',t('Version','Versi')],['size',t('File size','Ukuran file')],['sha256','SHA-256']].map(([key,label])=><div><dt>{label}</dt><dd data-field={key}>{unavailable}</dd></div>)}
+      </dl>
+      <a class="action" data-download hidden>{t('Download launcher','Unduh launcher')} ↓</a>
+    </section>
+    <aside>
+      <h2>{t('Requirements','Persyaratan')}</h2>
+      <ul><li>{t('Your own copy of PES 2018 PC','PES 2018 PC milikmu sendiri')}</li>
+      <li>Patch 1.05 · Data Pack 4.00</li><li>Windows x64 · .NET Framework 4.8</li><li>Microsoft Edge WebView2 Runtime</li></ul>
+      <a class="more" href={path(lang,'guide')}>{t('Installation guide','Panduan instalasi')} →</a>
+    </aside>
+  </div>}
+  {page==='changelog' && <div class="frame updates" data-api="changelog" aria-live="polite">
+    <section><h2>{t('Changelog','Riwayat versi')}</h2><div data-items>{unavailable}</div></section>
+    <aside><h2>{t('Announcements','Pengumuman')}</h2><div data-news>{unavailable}</div></aside>
+  </div>}
+  {page!=='download' && <section class="finish"><div class="frame">
+    <h2>{t('Ready for kick-off?','Siap bertanding?')}</h2>
+    <a class="action" href={path(lang,'download')}>{t('Download launcher','Unduh launcher')} →</a>
+  </div></section>}
+</div>

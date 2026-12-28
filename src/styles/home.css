@@ -1,0 +1,144 @@
+.landing { --edge:min(88%,1440px); background:#091118 }
+.landing :is(.wrap,.frame) { width:var(--edge); margin-inline:auto }
+:root { --nav-height:clamp(80px,5vw,108px); scroll-padding-top:calc(var(--nav-height) + 1px) }
+@media(max-width:960px) { :root { --nav-height:72px } }
+.landing header {
+  position:fixed; inset:0 0 auto; z-index:10;
+  background:transparent; border:0; border-bottom:1px solid transparent;
+  text-shadow:0 1px 5px #050b12;
+}
+.landing header.scrolled, .landing header:has(.toggle[aria-expanded=true]) {
+  background-color:rgb(5 12 19 / 86%);
+  border-bottom-color:#ffffff24;
+  -webkit-backdrop-filter:blur(9px);
+  backdrop-filter:blur(9px);
+}
+.landing .mast { min-height:var(--nav-height) }
+.landing nav a { position:relative }
+.landing nav [aria-current]::after {
+  content:""; position:absolute; bottom:0; inset-inline:0; height:2px; background:var(--lime)
+}
+.landing .language { display:flex; align-items:center; gap:9px; padding:10px 0; color:white }
+.landing .language:hover { color:var(--lime) }
+.landing main,.installer section { padding:0; margin:0 }
+.installer { overflow:clip }
+:root {
+  --night:url('/media/floodlit-pitch.jpg');
+  --day:url('/media/stadium-arrival.webp');
+}
+@media(min-width:1441px), (min-resolution:1.5dppx) and (min-width:761px) {
+  :root {
+    --night:url('/media/floodlit-pitch-4k.webp');
+    --day:url('/media/stadium-arrival-4k.webp');
+  }
+}
+.kickoff {
+  position:relative; isolation:isolate;
+  background:linear-gradient(90deg,#030a12ed,#040b1477 44%,transparent 80%),
+    linear-gradient(0deg,#060e17 0%,transparent 44%),var(--night) center 54%/cover;
+}
+.kickoff::after,#launcher::before,.finish::before {
+  content:""; position:absolute; transform:skewX(-24deg); pointer-events:none; z-index:-1;
+}
+.kickoff::after {
+  right:5%; bottom:0; width:6%; height:34%;
+  background:linear-gradient(transparent,#dafa3799);
+  border-right:1.2vw solid var(--lime); box-shadow:3vw 0 #dafa373d;
+}
+.kickoff .frame {
+  min-height:100vh; min-height:100svh; padding-top:90px;
+  display:flex; flex-direction:column;
+}
+.headline { margin-block:auto; padding-block:60px; width:fit-content }
+.kicker,.baseline a {
+  display:flex; align-items:center; gap:12px; font-size:13px;
+  letter-spacing:.15em; font-weight:700; text-transform:uppercase;
+}
+.kicker::before {
+  content:""; width:32px; height:14px; transform:skewX(-25deg);
+  background:repeating-linear-gradient(90deg,var(--lime) 0 7px,transparent 7px 11px);
+}
+.installer h1,.installer h2 { letter-spacing:-.025em; line-height:.86; margin:22px 0 0 -.02em }
+.installer h1 { font-size:clamp(94px,min(12.6vw,19vh),212px) }
+.installer h2 { font-size:clamp(54px,6vw,108px) }
+.installer p { font-size:clamp(17px,1.38vw,22px); line-height:1.5; color:#c5d1da; max-width:43ch }
+.headline p { margin:26px 0; color:white }
+.action {
+  display:inline-flex; align-items:center; justify-content:center; gap:14px;
+  background:var(--lime); padding:15px 38px 15px 28px; color:#091118;
+  font-weight:700; font-size:19px; clip-path:polygon(0 0,100% 0,calc(100% - 15px) 100%,0 100%);
+}
+.action:hover { background:white; color:#091118 }
+.metadata { font-size:14px; color:#c2ced7; margin-top:12px }
+.metadata span::before { content:' / '; white-space:pre; padding:0 5px; color:#82949e }
+.baseline,.baseline dl,.baseline dl div { display:flex; align-items:center; gap:10px }
+.baseline { padding:22px 0; border-top:1px solid #ffffff40; justify-content:space-between }
+.baseline dl { gap:clamp(18px,3vw,45px); font-size:15px }
+.baseline dd { margin:0 }
+.baseline dl::before { content:""; width:9px; height:9px; background:#a3b1bb; border-radius:100%; margin-right:calc(3px - clamp(18px,3vw,45px)) }
+.baseline dl:has(.online)::before { background:var(--lime); box-shadow:0 0 14px #dafa3788 }
+.baseline a { margin-right:15%; font-size:12px }
+.baseline a span,.action span { font-size:24px; line-height:1 }
+#launcher,.finish { position:relative; isolation:isolate }
+#launcher { background:linear-gradient(125deg,#1c3442,#0d1923 62%) }
+#launcher::before { left:12%; width:31%; height:100%; background:#ffffff06; border-right:2px solid #ffffff0a }
+.split { display:grid; align-items:center; gap:6%; grid-template-columns:58% 36%; padding-block:clamp(80px,9vw,160px) }
+.screen { display:block; position:relative; box-shadow:0 28px 55px #02080fa1; border:1px solid #ffffff42 }
+.screen::before { content:""; position:absolute; height:5px; width:25%; background:var(--lime); top:-5px; transform:skew(-30deg); left:2px }
+.screen img,.pitch { display:block; width:100%; height:auto }
+.copy p:first-of-type { margin-top:28px }
+.more { display:inline-block; color:var(--lime); font-weight:700; font-size:18px; margin-top:5px; border-bottom:1px solid }
+.more:hover { color:white }
+#modes .split { grid-template-columns:36% 58%; padding-block:0 }
+.pitch {
+  height:100%; width:calc(100% + max(6vw,50vw - 720px)); object-fit:cover;
+  clip-path:polygon(15% 0,100% 0,100% 100%,0 100%);
+}
+#modes .copy { padding-block:clamp(70px,7vw,130px) }
+.finish { background:var(--lime); color:#08131d }
+.finish::before { right:18%; width:10%; height:100%; background:#0d191412; box-shadow:36px 0 #0d191412 }
+.finish .frame { display:flex; align-items:center; justify-content:space-between; gap:25px; padding-block:65px }
+.finish h2 { margin:0 }
+.finish p { max-width:none; color:inherit; margin-bottom:0; font-size:17px }
+.finish .action { background:#091118; color:white; flex-shrink:0 }
+.finish .action:hover { color:var(--lime) }
+@media(max-width:900px) {
+  .landing { --edge:90% }
+  .split,#modes .split { grid-template-columns:1fr; gap:34px; padding-block:64px }
+  .pitch { width:100%; height:auto; clip-path:none }
+  #modes .copy { padding:0 }
+  .copy p { max-width:60ch }
+  .finish .frame { align-items:flex-start; flex-direction:column }
+  .baseline a { display:none }
+  .baseline dl div { flex-direction:column; align-items:start; gap:0 }
+  .baseline dl::before { display:none }
+  .online { color:var(--lime) }
+}
+@media(max-width:640px) {
+  .landing .mast { gap:16px }
+  .landing nav { gap:16px }
+
+  .landing .language { padding:5px 9px }
+  .kickoff {
+    background:linear-gradient(0deg,#050e17 0%,#050d16c9 35%,transparent 68%),
+      var(--night) 54% 0/auto 84% no-repeat,#050e17;
+  }
+  .kickoff::after { height:23%; right:1%; width:9% }
+  .kickoff .frame { padding-top:65px }
+  .headline { margin:auto 0 0; padding:155px 0 36px }
+  .installer h1 { font-size:24vw; margin-top:16px }
+  .headline p { max-width:32ch; margin:20px 0 }
+  .kicker { font-size:11px }
+  .action { padding:13px 30px 13px 20px; font-size:17px }
+  .baseline { padding:17px 0 }
+  .baseline dl { font-size:13px; gap:14px; flex-wrap:wrap }
+  .baseline dl:has([hidden]) div { flex-direction:row; gap:10px }
+  .screen { margin-inline:-2vw }
+  .finish .frame { padding-block:44px }
+}
+@media(max-width:480px) {
+
+  .landing .mast,.landing nav { gap:clamp(9px,3.6vw,16px) }
+  .metadata { font-size:13px }
+  .headline { padding-top:100px }
+}

@@ -1,17 +1,17 @@
 import { defineConfig } from 'astro/config'
-import { adminMiddleware } from './server/admin.mjs'
 
 export default defineConfig({
   output: 'static',
   devToolbar: { enabled: false },
   vite: {
-    plugins: [
-      {
-        name: 'revived-local-editor',
-        configureServer(server) {
-          server.middlewares.use(adminMiddleware({ dev: true }))
+    server: {
+      proxy: {
+        '^/api/web/v1/(?:status|launcher|changelog|auth/(?:exchange|logout)|me/(?:profile|stats|name))(?:\\?|$)': {
+          target: 'http://127.0.0.1:8080',
+          changeOrigin: true,
+          proxyTimeout: 6000
         }
       }
-    ]
+    }
   }
 })

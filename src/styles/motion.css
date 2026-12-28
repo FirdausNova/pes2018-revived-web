@@ -1,0 +1,62 @@
+/* Keep normal document navigation, including history and fragment links. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto }
+  .landing header {
+    transition: background-color .24s ease, border-color .24s ease, backdrop-filter .24s ease;
+  }
+  :root {
+    --sprint: cubic-bezier(.22,.72,.24,1);
+    --sweep: 440ms cubic-bezier(.55,.05,.2,1);
+    scroll-behavior: smooth;
+  }
+
+  /* Two matching diagonal edges reveal a thin band of lime between frames. */
+  ::view-transition-group(root) { background: var(--lime); animation: none }
+  ::view-transition-old(root), ::view-transition-new(root) {
+    mix-blend-mode: normal;
+    animation: leave-field var(--sweep) both;
+  }
+  ::view-transition-new(root) { animation-name: enter-field }
+  @keyframes leave-field {
+    from { clip-path: polygon(-1% 0,100% 0,100% 100%,-19% 100%) }
+    to   { clip-path: polygon(119% 0,120% 0,120% 100%,101% 100%) }
+  }
+  @keyframes enter-field {
+    from { clip-path: polygon(-20% 0,-1.6% 0,-19.6% 100%,-20% 100%) }
+    to   { clip-path: polygon(-1% 0,118.4% 0,100.4% 100%,-1% 100%) }
+  }
+
+  @keyframes rise {
+    from { opacity: 0; translate: 0 22px }
+  }
+  @keyframes drift {
+    from { opacity: 0; translate: -26px 0 }
+  }
+  @keyframes underline {
+    from { scale: 0 1 }
+  }
+  .banner .kicker, .headline .kicker { animation: drift .42s var(--sprint) backwards }
+  .installer h1 { animation: rise .56s var(--sprint) .09s backwards }
+  .headline p, .jump { animation: rise .48s var(--sprint) .16s backwards }
+  .headline .action, .headline .metadata { animation: rise .48s var(--sprint) .23s backwards }
+  .questions details[open] p, .updates article { animation: rise .3s var(--sprint) backwards }
+  .landing nav [aria-current]::after { transform-origin: left; animation: underline .45s var(--sprint) .16s backwards }
+  .landing nav a, .jump a, .language { transition: color .18s, border-color .18s }
+  .action, .screen, .more, .mast img { transition: transform .25s var(--sprint), background-color .2s }
+  .action:active { transform: scale(.97) }
+  @media (hover:hover) {
+    .action:hover, .screen:hover { transform: translateY(-4px) }
+    .more:hover, .mast a:hover img { transform: translateX(4px) }
+  }
+  @media (max-width:960px) {
+    .toggle[aria-expanded=true] + nav { animation: rise .22s var(--sprint) }
+  }
+  @supports (animation-timeline:view()) {
+    .split > *, .finish .frame, .roster article, .instructions article,
+    .package > *, .questions details {
+      animation: rise linear backwards;
+      animation-timeline: view();
+      animation-range: entry 0% entry 36%;
+    }
+  }
+}

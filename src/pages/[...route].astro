@@ -1,51 +1,18 @@
 ---
-import Layout from '../components/Layout.astro'
+import Site from '../layouts/Site.astro'
+import Account from '../components/Account.astro'
 import Home from '../components/Home.astro'
-import Guide from '../components/Guide.astro'
-import Member from '../components/Member.astro'
-import SetupWalkthrough from '../components/SetupWalkthrough.astro'
-import Editor from '../components/Editor.astro'
-import Portal from '../components/Portal.astro'
-import Downloads from '../components/Downloads.astro'
-import Community from '../components/Community.astro'
-import { paths, url, translator, type Page, type Lang } from '../data/project'
+import Inside from '../components/Inside.astro'
+import { routes, path } from '../lib/routes'
 export function getStaticPaths() {
-  return (['en','id'] as Lang[]).flatMap(lang => [...(Object.keys(paths) as Page[]).map(page => ({
-    params: { route: url(lang, page).split('/').filter(Boolean).join('/') || undefined },
+  return (['en','id'] as const).flatMap(lang => routes.map(page => ({
+    params: { route: path(lang,page).slice(1,-1) || undefined },
     props: { lang, page }
-  })), { params: { route: lang === 'id' ? 'id/competitions' : 'competitions' }, props: { lang, page: 'competitions' as Page } }])
+  })))
 }
 const {lang,page} = Astro.props
-const t = translator(lang)
-const stadiums: Partial<Record<Page, string>> = {
-  join: 'arrival',
-  host: 'warmup',
-  modes: 'tactics',
-  divisions: 'tactics',
-  'co-op': 'warmup',
-  'team-play': 'matchday',
-  matches: 'matchday',
-  match: 'cup',
-  news: 'news'
-}
-const titles = {
-  login:t('Player login','Login pemain'),staff:t('Admin login','Login admin'),account:t('Player account','Akun pemain'), admin:t('Admin panel','Panel admin'),
-  home:t('Main menu','Menu utama'), join:t('Connect & Play','Hubungkan & Main'),host:t('Connect & Play','Hubungkan & Main'),
-  modes:t('Game modes','Mode game'),downloads:t('Downloads','Unduhan'),
-  divisions:'Online Divisions',
-  'co-op':'Online Co-op', 'team-play':'Team Play · 11v11',
-  news:t('Online Information','Informasi Online'), player:t('Community players','Pemain komunitas'), clubs:t('Clubs & footballers','Klub & pesepak bola'), match:t('Match details','Detail laga'), matches:t('Match Centre','Pusat laga'), rankings:t('Rankings','Peringkat'), competitions:t('Online Tournaments','Turnamen Online')
-}
 ---
-<Layout lang={lang} page={page} title={titles[page]}>
-  {page === 'home' ? <Home lang={lang}/> : <>
-    {page!=='staff' && page!=='login' && <header class="sub-heading" data-stadium={stadiums[page as Page]}><a class="back" href={url(lang,'home')}>← {titles.home}</a><h1>{titles[page]}</h1></header>}
-    {page === 'host' && <Guide lang={lang} host />}
-    {page === 'join' && <><SetupWalkthrough lang={lang}/><Portal view="connect"/><details class="manual" id="manual" open={false}><summary>{t('Manual setup · LAN & Linux/Wine','Pengaturan manual · LAN & Linux/Wine')}</summary><Guide lang={lang} host={false}/></details></>}
-    {(page === 'admin' || page === 'staff') && <Editor view={page==='staff'?'login':'admin'} lang={lang}/>}
-    {(page==='account'||page==='login') && <Member view={page} lang={lang}/>}
-    {page === 'downloads' && <Downloads lang={lang}/>}
-    {['modes','news','competitions','match','player','clubs','divisions','co-op','team-play'].includes(page) && <Portal view={page}/>}
-    {(page === 'matches' || page === 'rankings') && <Community lang={lang} view={page}/>}
-  </>}
-</Layout>
+<Site lang={lang} page={page}>
+  {page === 'home' ? <Home lang={lang}/> : page === 'account' ? <Account lang={lang}/> : <Inside lang={lang} page={page}/>}
+</Site>
+<script>import '../lib/public-pages'</script>
