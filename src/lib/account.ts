@@ -5,21 +5,36 @@ declare global { interface Window { revivedLoginCode?: string } }
 const t = (en:string,id:string) => document.documentElement.lang === 'id' ? id : en
 const unavailable = t('Unavailable','Belum tersedia')
 const expired = t('Open again from the launcher','Buka lagi dari launcher')
+const sessionExpired = t('Session expired. Sign in again.','Sesi berakhir. Silakan masuk lagi.')
+const passwordRule = t('Use 8–128 characters without control characters.','Gunakan 8–128 karakter tanpa karakter kontrol.')
 const retry = t('Try again shortly','Coba lagi sebentar')
 const key = 'revived.session'
 type Session = { token:string; until:number; base:string }
+type Credentials = { name:string; password:string }
 const el = (id:string) => document.getElementById(id)!
+const field = (id:string) => el(id) as HTMLInputElement
 const text = (id:string,value:unknown) => {
   const valid = (typeof value === 'string' && value.length>0) || typeof value === 'number'
   el(id).textContent = valid ? String(value) : unavailable
 }
 
 class Failure extends Error {
-  constructor(readonly status:number) { super() }
+  constructor(readonly status:number, readonly code:string, readonly seconds:number) { super() }
 }
 function message(error:unknown) {
-  if (!(error instanceof Failure) || error.status===429 || error.status>=500) return retry
-  if (error.status===401) return expired
+  if (!(error instanceof Failure) || error.status>=500) return retry
+  if (error.status===429) {
+    const wait = error.seconds
+    return Number.isSafeInteger(wait) && wait>0
+      ? t('Too many attempts. Try again in '+wait+' seconds.','Terlalu banyak percobaan. Coba lagi dalam '+wait+' detik.')
+      : t('Too many attempts. Try again shortly.','Terlalu banyak percobaan. Coba lagi sebentar.')
+  }
+  if (error.status===401) return sessionExpired
+  if (error.code==='PASSWORD_SETUP_REQUIRES_LAUNCHER') return t('Open Settings → Profile in Revived Connect to create your first password.','Buka Setelan → Profil di Revived Connect untuk membuat password pertama.')
+  if (error.code==='HTTPS_REQUIRED') return t('Open this site over HTTPS to continue.','Buka situs ini lewat HTTPS untuk melanjutkan.')
+  if (error.code==='ORIGIN_NOT_ALLOWED') return t('The server blocked this site. Contact the server admin.','Server menolak alamat situs ini. Hubungi admin server.')
+  if (error.code==='INVALID_PASSWORD') return passwordRule
+  if (error.code==='CURRENT_PASSWORD_REQUIRED') return t('Enter your current password.','Masukkan password saat ini.')
   if (error.status===403) return t('Access denied by the server.','Akses ditolak oleh server.')
   if (error.status===404) return t('Player not found.','Pemain tidak ditemukan.')
   return unavailable
@@ -60,6 +75,12 @@ function showStats(data:{ overall?:Record<string,unknown>; recent_matches?:unkno
 }
 
 function resetPlayer() {
+  const passwordForm = el('password-form') as HTMLFormElement
+  passwordForm.hidden = true
+  passwordForm.onsubmit = null
+  passwordForm.reset()
+  field('login-password').value = ''
+  el('password-result').textContent = ''
   el('player').hidden = el('logout').hidden = el('rename').hidden = true
   el('profile').hidden = false
   el('logout').onclick = null
@@ -78,7 +99,7 @@ function entry(reason:string) {
   text('notice',reason)
 }
 
-async function account(signal:AbortSignal, loginCode?:string) {
+async function account(signal:AbortSignal, loginCode?:string, credentials?:Credentials) {
   const form = el('rename') as HTMLFormElement
   const input = el('name') as HTMLInputElement
   const submit = form.querySelector('button')!
@@ -91,7 +112,7 @@ async function account(signal:AbortSignal, loginCode?:string) {
     entry(reason)
   }
   const saved = sessionStorage.getItem(key)
-  if (loginCode===undefined && !saved) return signedOut(t('Not signed in','Belum masuk'))
+  if (loginCode===undefined && !credentials && !saved) return signedOut(t('Not signed in','Belum masuk'))
   const base = await apiBase()
   signal.throwIfAborted()
   if (!base || !window.isSecureContext ||
@@ -111,42 +132,53 @@ async function account(signal:AbortSignal, loginCode?:string) {
       keepalive:path==='auth/logout'
     })
     signal.throwIfAborted()
-    if (response.status===401 && session) signedOut(expired)
-    if (!response.ok) throw new Failure(response.status)
-    const data = await response.json()
+    const data = await response.json().catch(()=>null)
+    signal.throwIfAborted()
+    if (!response.ok) {
+      const code = data?.error?.code
+      const wrongPassword = path==='me/password' && code==='INVALID_CREDENTIALS'
+      if (response.status===401 && session && !wrongPassword) signedOut(sessionExpired)
+      throw new Failure(response.status,code,Number(response.headers.get('Retry-After')))
+    }
     if (data?.ok!==true) throw new Error()
     return data
   }
 
-  if (loginCode!==undefined) {
-    const value = loginCode.trim()
-    if (!value || value.length>128) return signedOut(expired)
+  if (loginCode!==undefined || credentials) {
+    const value = loginCode?.trim()
+    if (!credentials && (!value || value.length>128)) return signedOut(expired)
     try {
-      const {session:s} = await request('auth/exchange','POST',{code:value})
+      const pending = credentials ? request('auth/login','POST',credentials) : request('auth/exchange','POST',{code:value})
+      credentials = undefined
+      const {session:s} = await pending
       signal.throwIfAborted()
       if (s?.token_type!=='Bearer' || typeof s.token!=='string' || !s.token.trim() ||
           !Number.isFinite(s.expires_in) || s.expires_in<=0 || !Number.isFinite(Date.parse(s.expires_at))) throw new Error()
       const until = Math.min(Date.parse(s.expires_at), Date.now()+Math.min(3600,s.expires_in)*1000)
-      if (until<=Date.now()) return signedOut(expired)
+      if (until<=Date.now()) return signedOut(sessionExpired)
       session = { token:s.token, until, base:base.href }
       sessionStorage.setItem(key,JSON.stringify(session))
     } catch (error) {
       if (signal.aborted) return
-      if (error instanceof Failure && [400,401].includes(error.status)) return signedOut(expired)
+      if (error instanceof Failure && [400,401].includes(error.status)) {
+        if (loginCode!==undefined) return signedOut(expired)
+        return entry(t('Incorrect player name or password.','Nama pemain atau password salah.'))
+      }
       // A failed handoff must not discard a valid session or display the previous player's details.
       return entry(message(error))
     }
   } else {
-    try { session = JSON.parse(saved!) } catch { return signedOut(expired) }
+    try { session = JSON.parse(saved!) } catch { return signedOut(sessionExpired) }
     if (!session || session.base!==base.href || typeof session.token!=='string' || !session.token ||
-        !Number.isFinite(session.until) || session.until<=Date.now()) return signedOut(expired)
+        !Number.isFinite(session.until) || session.until<=Date.now()) return signedOut(sessionExpired)
   }
-  timer = window.setTimeout(()=>signedOut(expired),session.until-Date.now())
+  timer = window.setTimeout(()=>signedOut(sessionExpired),session.until-Date.now())
   signal.addEventListener('abort',()=>clearTimeout(timer),{once:true})
   document.addEventListener('visibilitychange',()=>{
-    if (session && session.until<=Date.now()) signedOut(expired)
+    if (session && session.until<=Date.now()) signedOut(sessionExpired)
   },{signal})
   el('entry').hidden = true
+  field('login-name').value = ''
   el('logout').hidden = false
   el('logout').onclick = async ()=>{
     const revoke = request('auth/logout','POST')
@@ -160,7 +192,7 @@ async function account(signal:AbortSignal, loginCode?:string) {
   if (!session || signal.aborted) return
   el('player').hidden = false
   const failure = [profile,stats].find(result=>result.status==='rejected')
-  text('notice',failure?.status==='rejected' ? message(failure.reason) : t('Signed in via Revived Connect','Masuk lewat Revived Connect'))
+  text('notice',failure?.status==='rejected' ? message(failure.reason) : t('Signed in','Sudah masuk'))
   text('recent',stats.status==='rejected'?message(stats.reason):unavailable)
   if (stats.status==='fulfilled') showStats(stats.value)
   if (profile.status==='rejected' || typeof profile.value.profile?.name!=='string') {
@@ -169,6 +201,56 @@ async function account(signal:AbortSignal, loginCode?:string) {
     return
   }
   const p = profile.value.profile
+  if (typeof p.has_password==='boolean') {
+    const editor = el('password-form') as HTMLFormElement
+    const save = editor.querySelector('button')!
+    const current = field('current-password')
+    const next = field('new-password')
+    const confirm = field('confirm-password')
+    function configure(change:boolean) {
+      editor.hidden = false
+      current.required = change
+      current.disabled = el('current-row').hidden = !change
+      save.disabled = false
+      save.textContent = change ? t('Change password','Ganti password') : t('Create password','Buat password')
+      text('password-title',save.textContent)
+      text('session-rule',change
+        ? t('Changing it signs you out on all devices.','Setelah mengganti password, kamu akan keluar dari semua perangkat.')
+        : t('Next time, sign in with your player name and password.','Selanjutnya, masuk dengan nama pemain dan password.'))
+    }
+    configure(p.has_password)
+    editor.onsubmit = async event=>{
+      event.preventDefault()
+      if (!session || save.disabled) return
+      if (!/^[^\u0000-\u001f\u007f]{8,128}$/u.test(next.value)) return text('password-result',passwordRule)
+      if (next.value!==confirm.value) return text('password-result',t('New passwords do not match.','Konfirmasi password baru tidak cocok.'))
+      save.disabled = true
+      text('password-result',t('Saving…','Menyimpan…'))
+      try {
+        const pending = request('me/password','POST',{
+          ...(current.required ? {current_password:current.value} : {}),
+          new_password:next.value
+        })
+        editor.reset()
+        const result = await pending
+        if (!session || signal.aborted) return
+        if (result.mode==='changed' || result.sessions_revoked==='all') {
+          signedOut(t('Password changed. Sign in with your new password.','Password berhasil diganti. Masuk lagi dengan password baru.'))
+          field('login-name').focus()
+          return
+        }
+        if (result.mode!=='created' || result.has_password!==true) throw new Error()
+        configure(true)
+        text('password-result',t('Password created. You are still signed in.','Password berhasil dibuat. Kamu tetap masuk.'))
+      } catch (error) {
+        if (!session || signal.aborted) return
+        text('password-result',error instanceof Failure && error.code==='INVALID_CREDENTIALS'
+          ? t('Current password is incorrect.','Password saat ini salah.') : message(error))
+      } finally {
+        if (!signal.aborted) save.disabled = false
+      }
+    }
+  }
   text('player-name',p.name)
   text('player-id',p.steam_id)
   for (const field of ['point','rating','division','manner']) text(field,p[field])
@@ -202,7 +284,14 @@ async function account(signal:AbortSignal, loginCode?:string) {
 
 if (document.querySelector('.account')) {
   let current:AbortController|undefined
-  function start() {
+  const login = el('login') as HTMLFormElement
+  login.onsubmit = event=>{
+    event.preventDefault()
+    const name = field('login-name').value.replace(/^ +| +$/g,'')
+    if (!name) return text('notice',t('Enter your player name.','Masukkan nama pemain.'))
+    start({name,password:field('login-password').value})
+  }
+  function start(credentials?:Credentials) {
     const code = window.revivedLoginCode
     delete window.revivedLoginCode
     current?.abort()
@@ -212,13 +301,13 @@ if (document.querySelector('.account')) {
     el('entry').hidden = true
     el('notice').setAttribute('aria-busy','true')
     text('notice',t('Connecting account…','Menghubungkan akun…'))
-    void account(signal,code).catch(error=>{
+    void account(signal,code,credentials).catch(error=>{
       if (!signal.aborted) entry(message(error))
     }).finally(()=>{
       if (!signal.aborted) el('notice').setAttribute('aria-busy','false')
     })
   }
-  window.addEventListener('revived:login',start)
+  window.addEventListener('revived:login',()=>start())
   window.addEventListener('pageshow',event=>{ if (event.persisted) location.reload() })
   window.addEventListener('pagehide',()=>{ current?.abort(); resetPlayer() })
   start()
