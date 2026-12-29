@@ -1,4 +1,5 @@
 ---
+import PasswordField from './PasswordField.astro'
 import { path, type Lang } from '../lib/routes'
 interface Props { lang:Lang }
 const { lang } = Astro.props
@@ -25,12 +26,12 @@ const metrics = [
       <aside>
         <div class="kicker">{t('Player access','Akses pemain')}</div>
         <h2>{t('Sign in','Masuk')}</h2>
-        <form id="login" autocomplete="off" method="post">
+        <form id="login" autocomplete="off" method="post" novalidate>
           <label for="login-name">{t('Player name','Nama pemain')}</label>
           <input id="login-name" required spellcheck="false" autocapitalize="none"/>
-          <label for="login-password">Password</label>
-          <input id="login-password" type="password" autocomplete="off" required/>
-          <button class="action">{t('Sign in','Masuk')} →</button>
+          <PasswordField lang={lang} id="login-password" label="Password"/>
+          <button type="submit" class="action">{t('Sign in','Masuk')} →</button>
+          <div id="login-result" role="alert"></div>
           <a class="more" href={path(lang,'guide')+'#link-account'}>{t("Don't have a password yet?",'Belum punya password?')}</a>
         </form>
       </aside>
@@ -43,6 +44,7 @@ const metrics = [
     <div id="player" hidden>
       <aside>
         <div class="kicker">{t('Player profile','Profil pemain')}</div>
+        <div id="signin-result" role="alert"></div>
         <h2 id="player-name"></h2>
         <dl id="profile">
           {[
@@ -64,25 +66,20 @@ const metrics = [
         <dl class="metrics">
           {metrics.map(([key,label])=><div><dt>{label}</dt><dd id={key}>—</dd></div>)}
         </dl>
-        <form id="password-form" hidden autocomplete="off" method="post">
+        <form id="password-form" hidden autocomplete="off" method="post" novalidate>
           <h3 id="password-title"></h3>
           <div id="current-row" hidden>
-            <label for="current-password">{t('Current password','Password saat ini')}</label>
-            <input type="password" id="current-password" autocomplete="off"/>
+            <PasswordField lang={lang} id="current-password" label={t('Current password','Password saat ini')}/>
           </div>
           <div class="password-pair">
-            <label>{t('New password','Password baru')}
-              <input type="password" id="new-password" autocomplete="off" required aria-describedby="password-rule"/>
-            </label>
-            <label>{t('Confirm new password','Konfirmasi password baru')}
-              <input type="password" id="confirm-password" autocomplete="off" required/>
-            </label>
+            <PasswordField lang={lang} id="new-password" label={t('New password','Password baru')}/>
+            <PasswordField lang={lang} id="confirm-password" label={t('Confirm new password','Konfirmasi password baru')}/>
           </div>
           <small id="password-rule">{t('Use 8–128 characters without control characters.', 'Gunakan 8–128 karakter tanpa karakter kontrol.')}
             <span id="session-rule"></span>
           </small>
-          <button class="action"></button>
-          <div id="password-result" role="status"></div>
+          <button type="submit" class="action"></button>
+          <div id="password-result" role="alert"></div>
         </form>
         <h3>{t('Recent matches','Laga terbaru')}</h3>
         <div id="recent" aria-live="polite"></div>
@@ -114,7 +111,11 @@ const metrics = [
   .launcher-tip { max-width:48ch }
   #password-form { margin-top:42px }
   .password-pair { display:grid; grid-template-columns:1fr 1fr; gap:16px }
-  #password-result:not(:empty) { margin-top:14px; color:var(--lime) }
+  [role=alert]:not(:empty) {
+    margin-top:14px; padding:12px 16px; font-weight:700; line-height:1.45;
+    border-left:4px solid #ff8077; background:#431f27; color:#ffe6e1;
+  }
+  [role=alert][data-success]:not(:empty) { border-color:var(--lime); background:#243825; color:#edffbf }
   @media(max-width:1050px) { .password-pair { grid-template-columns:1fr; gap:0 } }
   #player aside { padding:clamp(20px,2.5vw,45px) }
   #player h2#player-name { text-transform:none; color:var(--lime); font-size:clamp(34px,3vw,54px) }
