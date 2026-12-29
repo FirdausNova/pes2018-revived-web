@@ -31,7 +31,6 @@ const metrics = [
           <input id="login-name" required spellcheck="false" autocapitalize="none"/>
           <PasswordField lang={lang} id="login-password" label="Password"/>
           <button type="submit" class="action">{t('Sign in','Masuk')} →</button>
-          <div id="login-result" role="alert"></div>
           <a class="more" href={path(lang,'guide')+'#link-account'}>{t("Don't have a password yet?",'Belum punya password?')}</a>
         </form>
       </aside>
@@ -44,7 +43,6 @@ const metrics = [
     <div id="player" hidden>
       <aside>
         <div class="kicker">{t('Player profile','Profil pemain')}</div>
-        <div id="signin-result" role="alert"></div>
         <h2 id="player-name"></h2>
         <dl id="profile">
           {[
@@ -52,12 +50,11 @@ const metrics = [
             ['point',t('Points','Poin')],['manner',t('Sportsmanship','Sportivitas')],['club','myClub']
           ].map(([key,label])=><div><dt>{label}</dt><dd id={key}></dd></div>)}
         </dl>
-        <form id="rename" hidden>
+        <form id="rename" hidden novalidate>
           <label for="name">{t('Change player name','Ganti nama pemain')}</label>
-          <input id="name" autocomplete="off" spellcheck="false" aria-describedby="rule result" required/>
+          <input id="name" autocomplete="off" spellcheck="false" aria-describedby="rule" required/>
           <small id="rule">{t('1–16 characters. Use basic Latin letters, numbers or Latin-1 symbols.', '1–16 karakter. Gunakan huruf Latin, angka, atau simbol Latin-1.')}</small>
-          <button class="action">{t('Save name','Simpan nama')}</button>
-          <div role="status" id="result"></div>
+          <button type="submit" class="action">{t('Save name','Simpan nama')}</button>
         </form>
       </aside>
       <section>
@@ -79,7 +76,6 @@ const metrics = [
             <span id="session-rule"></span>
           </small>
           <button type="submit" class="action"></button>
-          <div id="password-result" role="alert"></div>
         </form>
         <h3>{t('Recent matches','Laga terbaru')}</h3>
         <div id="recent" aria-live="polite"></div>
@@ -111,11 +107,7 @@ const metrics = [
   .launcher-tip { max-width:48ch }
   #password-form { margin-top:42px }
   .password-pair { display:grid; grid-template-columns:1fr 1fr; gap:16px }
-  [role=alert]:not(:empty) {
-    margin-top:14px; padding:12px 16px; font-weight:700; line-height:1.45;
-    border-left:4px solid #ff8077; background:#431f27; color:#ffe6e1;
-  }
-  [role=alert][data-success]:not(:empty) { border-color:var(--lime); background:#243825; color:#edffbf }
+  .account :global(input[aria-invalid=true]) { border-color:#ff897e; outline-color:#ff897e }
   @media(max-width:1050px) { .password-pair { grid-template-columns:1fr; gap:0 } }
   #player aside { padding:clamp(20px,2.5vw,45px) }
   #player h2#player-name { text-transform:none; color:var(--lime); font-size:clamp(34px,3vw,54px) }
@@ -127,7 +119,6 @@ const metrics = [
   button:disabled { opacity:.65; cursor:wait }
   input { display:block; width:100%; padding:13px; margin:10px 0; background:#091118; border:1px solid #728490; color:white; font:inherit }
   small { color:var(--muted); display:block; margin-bottom:18px }
-  #result:not(:empty) { margin-top:12px }
   .metrics { display:grid; grid-template-columns:repeat(4,1fr); gap:3px; margin:32px 0 40px }
   .metrics div { display:flex; flex-direction:column-reverse; justify-content:flex-end; background:#142532; padding:clamp(12px,1.4vw,26px) }
   .metrics dd { font:italic 800 42px 'Barlow Condensed',sans-serif; color:var(--lime) }

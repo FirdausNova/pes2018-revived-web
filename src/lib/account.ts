@@ -1,3 +1,4 @@
+import { toast, clearToast } from './toast'
 import { apiBase } from './api'
 
 declare global { interface Window { revivedLoginCode?: string } }
@@ -19,13 +20,27 @@ const text = (id:string,value:unknown) => {
   el(id).textContent = valid ? String(value) : unavailable
 }
 
-function notify(id:string, value:string, success=false) {
-  const alert = el(id)
-  alert.toggleAttribute('data-success',success)
-  alert.textContent = value
-  const rect = alert.getBoundingClientRect()
-  if (rect.top<90 || rect.bottom>window.innerHeight)
-    alert.scrollIntoView({block:'center',behavior:'instant'})
+function keepVisible(input:HTMLInputElement) {
+  const banner = el('toast')
+  if (banner.hidden) return
+  const top = input.getBoundingClientRect().top
+  const safeTop = banner.offsetTop + banner.offsetHeight + 36
+  if (top < safeTop) window.scrollBy({top:top-safeTop})
+}
+
+function invalid(id:string, value:string) {
+  field(id).setAttribute('aria-invalid','true')
+  toast(value)
+  keepVisible(field(id))
+}
+
+function report(error:unknown) {
+  if (error instanceof Failure && error.status===429) {
+    const seconds = error.seconds
+    if (Number.isSafeInteger(seconds) && seconds>0 && seconds<=86400) {
+      toast(t('Too many attempts. Try again after the countdown.','Terlalu banyak percobaan. Coba lagi setelah hitung mundur selesai.'),{kind:'warning',seconds})
+    } else toast(message(error),{kind:'warning'})
+  } else toast(message(error))
 }
 
 function reveal(button:HTMLButtonElement, visible:boolean) {
@@ -110,30 +125,34 @@ function resetPlayer() {
   const passwordForm = el('password-form') as HTMLFormElement
   passwordForm.hidden = true
   passwordForm.onsubmit = null
+  clearToast()
+  document.querySelectorAll('.account [aria-invalid]').forEach(node=>node.removeAttribute('aria-invalid'))
   passwordForm.reset()
   busy(passwordForm,false)
   busy(el('login') as HTMLFormElement,false)
-  el('signin-result').textContent = ''
-  el('login-result').textContent = ''
+
   field('login-password').value = ''
-  el('password-result').textContent = ''
+
   el('player').hidden = el('logout').hidden = el('rename').hidden = true
   el('profile').hidden = false
   el('logout').onclick = null
   const form = el('rename') as HTMLFormElement
   form.onsubmit = null
   form.reset()
-  form.querySelector('button')!.disabled = form.querySelector('input')!.disabled = false
-  document.querySelectorAll('#player dd, #player-name, #recent, #result').forEach(node=>{
+  busy(form,false)
+  document.querySelectorAll('#player dd, #player-name, #recent').forEach(node=>{
     node.textContent = node.tagName==='DD' ? '—' : ''
   })
 }
 
-function entry(reason:string,success=false) {
+function entry(reason='',success=false) {
   resetPlayer()
   el('entry').hidden = false
   text('notice',signedOutLabel)
-  if (reason) notify('login-result',reason,success)
+  if (reason) {
+    toast(reason,{kind:success?'success':'error',persistent:reason===sessionExpired})
+    keepVisible(field('login-name'))
+  }
 }
 
 async function account(signal:AbortSignal, loginCode?:string, credentials?:Credentials) {
@@ -203,7 +222,9 @@ async function account(signal:AbortSignal, loginCode?:string, credentials?:Crede
         return entry(t('Incorrect player name or password.','Nama pemain atau password salah.'))
       }
       // A failed handoff must not discard a valid session or display the previous player's details.
-      return entry(message(error))
+      entry()
+      report(error)
+      return keepVisible(field('login-name'))
     }
   } else {
     try { session = JSON.parse(saved!) } catch { return signedOut(sessionExpired) }
@@ -222,7 +243,7 @@ async function account(signal:AbortSignal, loginCode?:string, credentials?:Crede
     const revoke = request('auth/logout','POST')
     signedOut(t('Signed out','Kamu sudah keluar'),true)
     try { await revoke } catch (error) {
-      if (!signal.aborted && !(error instanceof Failure && error.status===401)) notify('login-result',t('Signed out of this tab. Server logout could not be confirmed.','Sudah keluar dari tab ini. Logout di server belum terkonfirmasi.'))
+      if (!signal.aborted && !(error instanceof Failure && error.status===401)) toast(t('Signed out of this tab. Server logout could not be confirmed.','Sudah keluar dari tab ini. Logout di server belum terkonfirmasi.'),{kind:'warning'})
     }
   }
 
@@ -230,6 +251,8 @@ async function account(signal:AbortSignal, loginCode?:string, credentials?:Crede
   if (!session || signal.aborted) return
   el('player').hidden = false
   const failure = [profile,stats].find(result=>result.status==='rejected')
+  if (failure?.status==='rejected') report(failure.reason)
+  else if (signingIn) toast(t('Signed in successfully.','Berhasil masuk.'),{kind:'success'})
   text('notice',failure?.status==='rejected' ? message(failure.reason) : t('Signed in','Sudah masuk'))
   text('recent',stats.status==='rejected'?message(stats.reason):unavailable)
   if (stats.status==='fulfilled') showStats(stats.value)
@@ -238,8 +261,7 @@ async function account(signal:AbortSignal, loginCode?:string, credentials?:Crede
     text('player-name',profile.status==='rejected'?message(profile.reason):unavailable)
     return
   }
-  if (signingIn)
-    notify('signin-result',t('Signed in successfully.','Berhasil masuk.'),true)
+
   const p = profile.value.profile
   if (typeof p.has_password==='boolean') {
     const editor = el('password-form') as HTMLFormElement
@@ -262,11 +284,11 @@ async function account(signal:AbortSignal, loginCode?:string, credentials?:Crede
     editor.onsubmit = async event=>{
       event.preventDefault()
       if (!session || save.disabled) return
-      if (current.required && !current.value) return notify('password-result',t('Enter your current password.','Masukkan password saat ini.'))
-      if (!/^[^\u0000-\u001f\u007f]{8,128}$/u.test(next.value)) return notify('password-result',passwordRule)
-      if (next.value!==confirm.value) return notify('password-result',t('New passwords do not match.','Konfirmasi password baru tidak cocok.'))
+      if (current.required && !current.value) return invalid('current-password',t('Enter your current password.','Masukkan password saat ini.'))
+      if (!/^[^\u0000-\u001f\u007f]{8,128}$/u.test(next.value)) return invalid('new-password',passwordRule)
+      if (next.value!==confirm.value) return invalid('confirm-password',t('New passwords do not match.','Konfirmasi password baru tidak cocok.'))
       busy(editor,true)
-      el('password-result').textContent = ''
+
       try {
         const pending = request('me/password','POST',{
           ...(current.required ? {current_password:current.value} : {}),
@@ -281,11 +303,12 @@ async function account(signal:AbortSignal, loginCode?:string, credentials?:Crede
         }
         if (result.mode!=='created' || result.has_password!==true) throw new Error()
         configure(true)
-        notify('password-result',t('Password created. You are still signed in.','Password berhasil dibuat. Kamu tetap masuk.'),true)
+        toast(t('Password created. You are still signed in.','Password berhasil dibuat. Kamu tetap masuk.'),{kind:'success'})
       } catch (error) {
         if (!session || signal.aborted) return
-        notify('password-result',error instanceof Failure && error.code==='INVALID_CREDENTIALS'
-          ? t('Current password is incorrect.','Password saat ini salah.') : message(error))
+        if (error instanceof Failure && error.code==='INVALID_CREDENTIALS')
+          invalid('current-password',t('Current password is incorrect.','Password saat ini salah.'))
+        else report(error)
       } finally {
         if (!signal.aborted && session && save.disabled) busy(editor,false)
       }
@@ -302,22 +325,22 @@ async function account(signal:AbortSignal, loginCode?:string, credentials?:Crede
     if (!session || submit.disabled) return
     const name = input.value.replace(/^ +| +$/g,'')
     const invalidName = t('Enter 1–16 characters using the supported character set.','Gunakan 1–16 karakter sesuai ketentuan di atas.')
-    if (!/^[\u0020-\u007e\u00a0-\u00ff]{1,16}$/u.test(name)) return text('result',invalidName)
-    submit.disabled = input.disabled = true
-    text('result',t('Saving…','Menyimpan…'))
+    if (!/^[\u0020-\u007e\u00a0-\u00ff]{1,16}$/u.test(name)) return invalid('name',invalidName)
+    busy(form,true)
     try {
       const result = await request('me/name','PATCH',{name})
       if (!session || signal.aborted) return
       if (typeof result.name!=='string') throw new Error()
       input.value = result.name
       text('player-name',result.name)
-      text('result',result.changed ? t('Name saved. Reconnect in PES to refresh it.','Nama tersimpan. Hubungkan ulang PES untuk memperbaruinya.') : t('Name unchanged.','Nama tetap sama.'))
+      toast(result.changed ? t('Name saved. Reconnect in PES to refresh it.','Nama tersimpan. Hubungkan ulang PES untuk memperbaruinya.') : t('Name unchanged.','Nama tetap sama.'),{kind:result.changed?'success':'warning'})
     } catch (error) {
       if (!session || signal.aborted) return
       const status = error instanceof Failure ? error.status : 0
-      text('result',status===409?t('Name already taken.','Nama sudah dipakai.'):status===400?invalidName:message(error))
+      if (status===409 || status===400) invalid('name',status===409?t('Name already taken.','Nama sudah dipakai.'):invalidName)
+      else report(error)
     } finally {
-      if (!signal.aborted) submit.disabled = input.disabled = false
+      if (!signal.aborted) busy(form,false)
     }
   }
 }
@@ -328,14 +351,24 @@ if (document.querySelector('.account')) {
   document.querySelectorAll<HTMLButtonElement>('.account button[data-show]').forEach(button=>{
     button.onclick = ()=>reveal(button,field(button.getAttribute('aria-controls')!).type==='password')
   })
+  document.querySelectorAll('.account form').forEach(form=>{
+    form.addEventListener('focusin',event=>{
+      if (event.target instanceof HTMLInputElement) keepVisible(event.target)
+    })
+    form.addEventListener('input',event=>(event.target as HTMLInputElement).removeAttribute('aria-invalid'))
+    form.addEventListener('submit',()=>{
+      clearToast()
+      form.querySelectorAll('[aria-invalid]').forEach(node=>node.removeAttribute('aria-invalid'))
+    })
+  })
   login.onsubmit = event=>{
     event.preventDefault()
     if (login.querySelector<HTMLButtonElement>('button[type=submit]')!.disabled) return
     const name = field('login-name').value.replace(/^ +| +$/g,'')
-    if (!name) return notify('login-result',t('Enter your player name.','Masukkan nama pemain.'))
+    if (!name) return invalid('login-name',t('Enter your player name.','Masukkan nama pemain.'))
     const password = field('login-password').value
-    if (!password) return notify('login-result',t('Enter your password.','Masukkan password.'))
-    if (Array.from(password).length<8) return notify('login-result',passwordRule)
+    if (!password) return invalid('login-password',t('Enter your password.','Masukkan password.'))
+    if (Array.from(password).length<8) return invalid('login-password',passwordRule)
     start({name,password})
   }
   function start(credentials?:Credentials) {
@@ -350,7 +383,7 @@ if (document.querySelector('.account')) {
     el('notice').setAttribute('aria-busy','true')
     text('notice',t('Connecting account…','Menghubungkan akun…'))
     void account(signal,code,credentials).catch(error=>{
-      if (!signal.aborted) entry(message(error))
+      if (!signal.aborted) { entry(); report(error) }
     }).finally(()=>{
       if (!signal.aborted) el('notice').setAttribute('aria-busy','false')
     })
