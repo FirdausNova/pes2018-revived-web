@@ -15,13 +15,13 @@ This contract documents the `/api/web/v1/*` surface and `accounts.steam_id` link
 
 All web and launcher endpoints live under **`/api/web/v1/*`**.
 
-Existing routes verified on `main` (`pes18_server/http_server.py`, `http_portal.py`, `http_admin.py`, `http_admin_myclub.py`, `http_api.py`, `http_liveform.py`, `http_security.py`, `http_store.py`) MUST remain untouched and backwards-compatible:
+Existing routes verified on `main` (`pes18_server/httpd/http_server.py`, `http_portal.py`, `http_admin.py`, `http_admin_myclub.py`, `http_api.py`, `http_liveform.py`, `http_security.py`, `http_store.py`) MUST remain untouched and backwards-compatible:
 - **Game HTTP endpoints:** `/ntl/api/GateInfo.php`, `/pes18/auth_steam`, `/pes18/avatar`, `/pes18/banner`, `/pes18/logo`, `/pes18/adfile`, `/pes18/eula`, `/pes18/flow`, `/pes18/division_rank*`, `/pes18/myclub_rank*`, `/pes18/clan_rank*`, `/pes18/rank*`, `/pes18/steam_*`, `/pes18/storelink`, `/XME998-E1/info/*`, `/pes18_trial_pc/trial/get_trial_url_list.php`
-- **Public portal & downloads:** `GET /`, `GET /downloads`, `GET /health`, `GET`/`HEAD /dlc/<file>` (1 MB chunked `200 OK` streaming in `pes18_server/http_portal.py`; note: RFC 9110 `Range` `206`/`416` and `/releases/*` are not served here)
+- **Public portal & downloads:** `GET /`, `GET /downloads`, `GET /health`, `GET`/`HEAD /dlc/<file>` (1 MB chunked `200 OK` streaming in `pes18_server/httpd/http_portal.py`; note: RFC 9110 `Range` `206`/`416` and `/releases/*` are not served here)
 - **Admin UI & operator REST API (protected by `server.admin_token` / `server.admin_localhost_only` in `http_security.py`):** `/admin*`, `/api/accounts`, `/api/account`, `/api/account/profile`, `/api/account/steam_link`, `/api/myclub/*`, `/api/info*`, `/api/catalog/*`, `/api/liveupdate/forms*`
 - **Game transport ports:** TCP Gate/Lobby (`10000`), UDP STUN (`3478`), UDP GameRelay (`15000`)
 
-`SecurityHttpMixin._is_protected_path()` (`pes18_server/http_security.py`) exempts `/api/web/v1/*` from `admin_token` / `admin_localhost_only`, because `/api/web/v1/*` enforces its own authentication, CORS, HTTPS, and rate-limit layer defined below.
+`SecurityHttpMixin._is_protected_path()` (`pes18_server/httpd/http_security.py`) exempts `/api/web/v1/*` from `admin_token` / `admin_localhost_only`, because `/api/web/v1/*` enforces its own authentication, CORS, HTTPS, and rate-limit layer defined below.
 
 ---
 
@@ -61,7 +61,7 @@ Existing routes verified on `main` (`pes18_server/http_server.py`, `http_portal.
 
 ### 3.1 HTTPS & Proxy Trust Rules (Reverse Proxy Required for Public Hosts)
 
-`Pes18HttpServer` (`pes18_server/http_server.py`) binds **plain HTTP** because `PES2018.exe` requires plain HTTP on game endpoints (`/ntl/`, `/pes18/`, `/XME998-E1/`, `/dlc/`).
+`Pes18HttpServer` (`pes18_server/httpd/http_server.py`) binds **plain HTTP** because `PES2018.exe` requires plain HTTP on game endpoints (`/ntl/`, `/pes18/`, `/XME998-E1/`, `/dlc/`).
 
 - **Production deployment:** Terminate TLS at a reverse proxy (Caddy, Nginx, etc.) in front of `/api/web/v1/*`. Never transmit one-time login codes or Bearer session tokens over plain HTTP outside loopback.
 - **`config.json` keys (`server.*`):**
@@ -304,7 +304,7 @@ Returns release entries from optional `<dlc_dir>/changelog.json` and `<dlc_dir>/
 Mints a single-use, 60-second login code for the C# launcher to hand off to the Astro site via `<web>/account#code=<CODE>`.
 
 - **Auth:** Policy-enforced (`server.web_auth_code_policy`, default `localhost_only`).
-- **Request:** `{"steam_id": "76561198012345678"}` (`steam_id`: required 17-digit SteamID64).
+- **Request:** `{"steam_id": "76561198012345678"}` (`steam_id`: required 17-digit canonical player ID; server checks `launcher_links` first and falls back to `accounts.steam_id`).
 - **Response (`200 OK`):**
 
 ```json
@@ -317,6 +317,44 @@ Mints a single-use, 60-second login code for the C# launcher to hand off to the 
 ```
 
 - **Errors:** `400` (`INVALID_JSON`, `INVALID_STEAM_ID`), `403` (`CODE_REQUEST_DENIED`, `HTTPS_REQUIRED`, `ORIGIN_NOT_ALLOWED`), `405`, `413`, `429`, `503` (`SERVICE_UNAVAILABLE`).
+
+### 5.5a Link Launcher Player ID — `POST /api/web/v1/auth/link/preview` & `POST /api/web/v1/auth/link/confirm`
+
+> **Deployment scope:** Intended **only for single-PC (`localhost_only`) or trusted LAN (`active_session_ip`) deployments**. Do **not** expose this IP-matched linking flow to untrusted public internet players (shared NAT / CGNAT / cybercafe users share a single public IP; see `docs/ISSUES.md` for the in-game 6-digit verification requirement before public hosting).
+
+Two-step flow for linking a launcher-supplied 17-digit `player_id` to the player's currently logged-in game account without modifying `accounts.steam_id`. Links are stored separately in SQLite `launcher_links` (`launcher_id PRIMARY KEY`, `account_id UNIQUE`) and can be removed by an operator via `POST /admin/account/launcher_unlink` (which also revokes active web sessions). Player-facing messages omit the word `"Steam"`.
+
+- **Auth & Policy:** Enforces `server.web_auth_code_policy` (`disabled` → `503`, `localhost_only` → loopback only, `active_session_ip` → resolved client IP; forwarding headers from untrusted proxies are rejected with `403`).
+- **Rate Limits:** `auth_link_ip` (`10 / 60s` per resolved IP) checked first; `auth_link_id` (`5 / 60s` per `player_id`) consumed only after policy and active-session checks pass.
+- **Active-Session Rules:** Inspects live TCP connections only (never historical IP leases). Rejects `0` active accounts (`409 NO_ACTIVE_GAME_SESSION`), `> 1` distinct active accounts on the same IP (`409 MULTIPLE_ACTIVE_ACCOUNTS`), or accounts without an in-game player profile (`409 PLAYER_PROFILE_MISSING`). Never steals an ID already owned by another account in `launcher_links` or `accounts.steam_id` (`409 LINK_CONFLICT`) and never overwrites an existing link on the target account (`409 ACCOUNT_ALREADY_LINKED`).
+
+**Step 1 — `POST /api/web/v1/auth/link/preview`**
+- **Request:** `{"player_id": "76561198111111111"}`
+- **Response (`200 OK`, link needed):**
+```json
+{
+  "ok": true,
+  "already_linked": false,
+  "confirm_token": "<192-bit-single-use-token>",
+  "expires_in": 120,
+  "expires_at": "2026-12-29T05:32:00Z",
+  "player": { "name": "Bima" }
+}
+```
+- **Response (`200 OK`, already linked to this active account):**
+```json
+{
+  "ok": true,
+  "already_linked": true,
+  "player": { "name": "Bima" }
+}
+```
+
+**Step 2 — `POST /api/web/v1/auth/link/confirm`**
+- **Request:** `{"player_id": "76561198111111111", "confirm_token": "<token>"}`
+- Re-verifies the single-use SHA-256 hashed token (`120s` TTL, bound to `player_id`, `account_id`, and resolved `client_ip`), re-verifies that the exact same single game account is still logged in from `client_ip`, and atomically persists `launcher_links`.
+- **Response (`200 OK`):** `{"ok": true, "linked": true, "player": {"name": "Bima"}}`
+- **Errors:** `400` (`INVALID_JSON`, `INVALID_PLAYER_ID`, `INVALID_CONFIRM_TOKEN`), `401` (`INVALID_CONFIRM_TOKEN`), `403` (`LINK_REQUEST_DENIED`, `HTTPS_REQUIRED`, `ORIGIN_NOT_ALLOWED`), `405`, `409` (`NO_ACTIVE_GAME_SESSION`, `MULTIPLE_ACTIVE_ACCOUNTS`, `PLAYER_PROFILE_MISSING`, `LINK_CONFLICT`, `ACCOUNT_ALREADY_LINKED`), `413`, `429`, `503` (`SERVICE_UNAVAILABLE`).
 
 ### 5.6 Exchange Login Code for Bearer Session — `POST /api/web/v1/auth/exchange`
 
@@ -346,6 +384,18 @@ Atomically consumes a single-use 60-second login code and issues a 1-hour Bearer
 
 - **Errors:** `400` (`INVALID_JSON`, `BAD_REQUEST`), `401` (`INVALID_CODE`), `403` (`HTTPS_REQUIRED`, `ORIGIN_NOT_ALLOWED`), `405`, `413`, `429`.
 
+### 5.6a Password Login — `POST /api/web/v1/auth/login`
+
+Authenticates an account that has configured a password using the player's **display name (`players.name`, case-insensitive)** and password (`hashlib.scrypt` + 16-byte random salt), issuing a 1-hour Bearer session (`auth_method = "password"`).
+
+> **Plaintext HTTP warning:** `scrypt` + salt protects stored hashes at rest in SQLite only — it does **not** encrypt credentials in transit. On public internet servers, always terminate HTTPS at a trusted reverse proxy with `server.web_require_https: true` and `server.trusted_proxies` configured.
+
+- **Auth:** Public (none).
+- **Rate limits:** `auth_login_ip` (`10 / 900s` per resolved IP) and `auth_login_account` (`5 / 900s` per case-folded player name) → `429 RATE_LIMITED` + `Retry-After`.
+- **Request:** `{"name": "Ritmada", "password": "..."}`
+- **Response (`200 OK`):** Same Bearer `session` shape as `POST /auth/exchange`, plus `player.role` (`"player"` or `"admin"`).
+- **Errors:** `400` (`INVALID_JSON`, `BAD_REQUEST`), `401` (`INVALID_CREDENTIALS` — uniform response with dummy `scrypt` work for unknown players or accounts without a password), `403` (`HTTPS_REQUIRED`, `ORIGIN_NOT_ALLOWED`), `405`, `413`, `429` (`RATE_LIMITED`).
+
 ### 5.7 Logout — `POST /api/web/v1/auth/logout`
 
 Revokes the caller's current Bearer session token immediately without affecting active TCP game sessions.
@@ -369,6 +419,8 @@ Returns the authenticated player's own profile data. Strictly scoped to `session
     "account_id": 1,
     "steam_id": "76561198012345678",
     "name": "Ritmada",
+    "role": "player",
+    "has_password": false,
     "language": "en",
     "rating": 451,
     "division": 12,
@@ -489,6 +541,27 @@ Updates the authenticated player's in-game display name (`players.name`).
   - Active TCP game sessions reflect the new name on the next profile fetch / reconnect.
 - **Errors:** `400` (`INVALID_JSON`, `INVALID_PARAM`, `INVALID_NAME`), `401` (`UNAUTHORIZED`, `SESSION_EXPIRED`), `403` (`HTTPS_REQUIRED`, `ORIGIN_NOT_ALLOWED`), `404` (`PLAYER_NOT_FOUND`), `405` (`METHOD_NOT_ALLOWED`), `409` (`NAME_TAKEN`), `413`, `429` (`RATE_LIMITED`).
 
+### 5.10a Set or Change Account Password — `POST /api/web/v1/me/password`
+
+Creates the account's first password or changes an existing password (`hashlib.scrypt`, `N=16384, r=8, p=1`, 16-byte random salt, 8–128 chars, no ASCII control characters).
+
+- **Auth:** Required — `Authorization: Bearer <token>`. Client-supplied `pid`, `account_id`, or `role` fields are rejected with `400 INVALID_PARAM`.
+- **Rate limit:** `me_password` (`5 / 900s` per `account_id:ip`) → `429 RATE_LIMITED` + `Retry-After`.
+- **Initial password setup (when account has no password yet):**
+  - Requires a session minted via the launcher (`auth_method == "launcher_code"`); non-launcher sessions receive `403 PASSWORD_SETUP_REQUIRES_LAUNCHER`.
+  - **Request:** `{"new_password": "..."}`
+  - **Session revocation:** Keeps the caller's current launcher Bearer session active and revokes all **other** `web_sessions`, pending `web_login_codes`, and `admin_sessions` for the account.
+  - **Response (`200 OK`):** `{"ok": true, "mode": "created", "sessions_revoked": "others", "has_password": true}`
+- **Changing an existing password:**
+  - **Request:** `{"current_password": "...", "new_password": "..."}`
+  - **Session revocation:** Atomically revokes **all** `web_sessions` (including the caller's current token), `web_login_codes`, and `admin_sessions` for the account.
+  - **Response (`200 OK`):** `{"ok": true, "mode": "changed", "sessions_revoked": "all", "has_password": true}`
+- **Admin roles & reset (`/admin` only — never exposed on `/api/web/v1/*`):**
+  - `POST /admin/account/role` (`account_id`, `role`: `player` | `admin`) updates `accounts.role`; demoting `admin` → `player` immediately revokes all `admin_sessions` for that account.
+  - `POST /admin/account/password_reset` (`account_id`) clears `password_hash` and revokes **all** `web_sessions`, `web_login_codes`, and `admin_sessions` so the player can set a new password via the launcher.
+  - `/admin/login` (rate-limited `10 / 900s` per IP) accepts either an `admin`-role account (`name` + `password` → server-side `admin_sessions` cookie `pes18_admin_session`) or the legacy `server.admin_token` as a break-glass fallback (`pes18_admin` cookie, `Authorization: Bearer`, or `X-API-Key`).
+- **Errors:** `400` (`INVALID_JSON`, `INVALID_PARAM`, `INVALID_PASSWORD`, `CURRENT_PASSWORD_REQUIRED`), `401` (`UNAUTHORIZED`, `SESSION_EXPIRED`, `INVALID_CREDENTIALS`), `403` (`PASSWORD_SETUP_REQUIRES_LAUNCHER`, `HTTPS_REQUIRED`, `ORIGIN_NOT_ALLOWED`), `404` (`PLAYER_NOT_FOUND`), `405`, `413`, `429` (`RATE_LIMITED`).
+
 ### 5.11 Rankings — `GET /api/web/v1/rankings`
 
 Returns the public Online Divisions leaderboard ordered by `division ASC, point DESC, rating DESC, pid ASC`.
@@ -541,7 +614,15 @@ Returns recent completed or interrupted matches from the `matches` table ordered
       "awayLogo": "/api/web/v1/assets/club/108.png",
       "score": [1, 0],
       "penalties": [4, 3],
-      "status": "final"
+      "status": "final",
+      "events": [
+        {
+          "type": "goal",
+          "side": "home",
+          "minute": 34,
+          "player_name": "K. BENZEMA"
+        }
+      ]
     }
   ]
 }
@@ -551,6 +632,11 @@ Returns recent completed or interrupted matches from the `matches` table ordered
   - `score`: `[home_score, away_score]`.
   - `homeTeamId` / `homeLogo` and `awayTeamId` / `awayLogo`: optional, included when `home_team_id > 0` / `away_team_id > 0`.
   - `penalties`: `[home_pk, away_pk]`, included **whenever `home_pk > 0` or `away_pk > 0`** (even if the match score itself was not a draw, e.g. the second leg of a two-legged competition tie), and omitted otherwise.
+  - `events`: optional list of persisted regular & extra-time goal events (omitted for legacy matches without recorded events and for matches with no non-PK goals). Penalty shootout kicks are **excluded** from `events` (they remain in `penalties` only). Each entry has:
+    - `type`: always `"goal"`.
+    - `side`: `"home"` or `"away"` (team awarded the goal).
+    - `minute`: estimated integer match minute derived from `gtimer` + `CMD_CHANGE_GAMEPHASE` checkpoints, clamped to `45` (1st half), `90` (2nd half), `105` (ET 1st), and `120` (ET 2nd). Stoppage `added` is omitted because `PES2018.exe` does not transmit stoppage-time boundaries.
+    - `player_name`: optional plain footballer name resolved from the active CPK/DP4 catalog (`"<Name> (OG)"` for own goals where `goal_side != goal_player_side`), omitted when the scorer ID cannot be verified. Assist metadata is stored in SQLite (`match_events`) but not yet exposed in the public API.
   - `status`: `"final"` when `gameend_reason == "NORMAL_END"`, otherwise `"interrupted"`.
   - `playedAt`: ISO-8601 UTC string from `played_at` (`null` if unset).
   - Real DB data only (`items: []` when no matches exist). Never exposes `pid`, `account_id`, `steam_id`, IP addresses, internal `vscom_<pid>_*` IDs, or `Player<pid>` fallbacks (blank names fall back to the player's current name, `"COM"` for CPU `pid == 0`, or `"Unknown"`).
@@ -661,13 +747,13 @@ Returns enabled online competitions, their current qualifier/playoff/finished st
 
 ### 5.16 Leaderboards — `GET /api/web/v1/leaderboards`
 
-Returns multi-category leaderboard entries from existing DB tables (`players` and `NORMAL_END` non-`VSCOM` `matches`).
+Returns multi-category leaderboard entries from existing DB tables (`players`, `NORMAL_END` non-`VSCOM` `matches`, and `match_events`).
 
 - **Auth:** Public (none). Shares the `public` rate limit (`60 / 60s` per resolved `client_ip`).
 - **Request:** Optional query `?limit=10` (`1`–`50` per category, default `10`).
-- **Response (`200 OK`):** `{"ok": true, "items": [{"metric", "name", "detail", "value", "teamId"?, "image"?}, ...]}`
-  - Stage 1 categories: `active`, `goals`, `defence` (min 5 matches), `teams` (includes `teamId` + `image`).
-  - `scorers` and `assists` will be added in Stage 2 (`match_goal_events`).
+- **Response (`200 OK`):** `{"ok": true, "items": [{"metric", "name", "detail", "value", "teamId"?, "playerId"?, "image"?}, ...]}`
+  - Categories: `active`, `goals`, `defence` (min 5 matches), `teams` (includes `teamId` + `image`), `scorers`, and `assists`.
+  - `scorers` and `assists`: aggregated from `match_events` joined with `matches` using the same match filter (`gameend_reason = 'NORMAL_END'` and `UPPER(match_category) != 'VSCOM'`). Own goals (`is_own_goal = 1`) and penalty shootout kicks are excluded. Each entry includes `name`, `detail` (catalog club name if available, otherwise `""`), `value`, `playerId`, and `image` (`/api/web/v1/assets/player/<id>.png`). Footballers not present in the active catalog are skipped (never emitted as `Player #<id>`).
 - **Errors:** `400` (`INVALID_PARAM`), `403`, `405`, `429`.
 
 ### 5.17 myClub PvP Rankings — `GET /api/web/v1/myclub/pvp`
