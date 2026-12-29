@@ -1,0 +1,46 @@
+---
+const id = Astro.props.lang === 'id'
+---
+<div id="toast" hidden>
+  <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+    <circle cx="12" cy="12" r="10"/>
+    <path class="check" d="m7 12 3 3 7-7"/>
+    <path class="mark" d="M12 7v6m0 4v.1"/>
+  </svg>
+  <div>
+    <strong id="toast-title"></strong>
+    <div id="toast-message" role="alert" aria-atomic="true"></div>
+    <div role="timer"></div>
+  </div>
+  <button type="button" aria-label={id ? 'Tutup notifikasi' : 'Dismiss notification'}>×</button>
+  <div class="progress"></div>
+</div>
+<style>
+  #toast {
+    --accent:#ff897e;
+    position:fixed; z-index:9; top:calc(var(--nav-height) + 14px);
+    right:max(clamp(12px,2vw,28px),env(safe-area-inset-right));
+    width:min(390px,86vw); padding:14px 8px 14px 20px;
+    display:grid; grid-template-columns:auto 1fr auto; gap:12px; align-items:center;
+    border:1px solid #ffffff30; background:#0d202ef5; backdrop-filter:blur(14px);
+    box-shadow:0 10px 34px #0007; overflow:hidden; line-height:1.35;
+  }
+  #toast[hidden], #toast[data-kind=success] .mark, #toast:not([data-kind=success]) .check { display:none }
+  #toast[data-kind=success] { --accent:var(--lime) }
+  #toast[data-kind=warning] { --accent:#ffc457 }
+  #toast::before { content:''; position:absolute; inset:0 auto 0 0; width:10px; background:var(--accent); clip-path:polygon(0 0,100% 0,30% 100%,0 100%) }
+  strong,svg,[role=timer] { color:var(--accent) }
+  strong { display:block; font:italic 800 21px/1.1 'Barlow Condensed',sans-serif; text-transform:uppercase; margin-bottom:4px }
+  [role=timer] { font-weight:700; font-variant-numeric:tabular-nums }
+  button { background:none; color:var(--muted); border:0; width:44px; height:44px; cursor:pointer; font-size:26px }
+  button:hover,button:focus-visible { color:white; background:#ffffff14 }
+  .progress { position:absolute; inset:auto 0 0; height:3px; background:var(--accent); transform-origin:left }
+  @media(prefers-reduced-motion:no-preference) {
+    #toast { animation:enter .22s ease-out }
+    #toast.closing { animation:leave .16s ease-in forwards }
+    .progress { animation:drain var(--duration) linear forwards }
+    @keyframes enter { from { opacity:0; transform:translateY(-14px) scale(.98) } }
+    @keyframes leave { to { opacity:0; transform:translateY(-10px) } }
+    @keyframes drain { to { transform:scaleX(0) } }
+  }
+</style>

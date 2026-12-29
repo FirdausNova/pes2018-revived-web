@@ -1,7 +1,9 @@
 """Exercise the static account pages against a disposable game-server fixture."""
+import asyncio
 import functools
 import http.server
 import os
+import secrets
 from pathlib import Path
 import sys
 import threading
@@ -20,7 +22,7 @@ class StaticFiles(http.server.SimpleHTTPRequestHandler):
 
 
 class AccountTest(ServerTestCase):
-    async def test_handoff(self):
+    def serve_site(self):
         files = functools.partial(StaticFiles, directory=str(ROOT / "dist"))
         web = http.server.ThreadingHTTPServer(("127.0.0.1", 0), files)
         threading.Thread(target=web.serve_forever, daemon=True).start()
@@ -29,6 +31,147 @@ class AccountTest(ServerTestCase):
         origin = f"http://127.0.0.1:{web.server_port}"
         api = f"http://127.0.0.1:{self.http.bound_port}/api/web/v1"
         self.cfg.web_cors_origins = [origin]
+        return origin, api
+
+    async def test_password(self):
+        origin, api = self.serve_site()
+        player_id = "76561197960267366"
+        user = self.db.get_or_create_account("110000100000666", steam_id=player_id)
+        self.db.create_player(user, "Ritmada")
+        first, second = secrets.token_urlsafe(16), secrets.token_urlsafe(16)
+        async with async_playwright() as pw:
+            browser = await pw.chromium.launch(channel=os.getenv("TEST_BROWSER", "msedge"))
+            page = await browser.new_page(reduced_motion="reduce")
+            await page.route("**/config.json", lambda r: r.fulfill(json={"apiBaseUrl": api}))
+            await page.set_viewport_size({"width": 390, "height": 844})
+            await page.goto(origin + "/id/account/")
+            await expect(page.locator("#login")).to_be_visible()
+            await expect(page.locator("#login a")).to_have_text("Belum punya password?")
+
+            async def toggle(field, show, hide):
+                control = page.locator(f'button[aria-controls="{field}"]')
+                target = page.locator("#" + field)
+                await expect(target).to_have_attribute("type", "password")
+                await expect(control).to_have_attribute("aria-label", show)
+                await target.focus()
+                await page.keyboard.press("Tab")
+                await expect(control).to_be_focused()
+                await page.keyboard.press("Space")
+                await expect(target).to_have_attribute("type", "text")
+                await expect(control).to_have_attribute("aria-label", hide)
+                await page.keyboard.press("Enter")
+                await expect(target).to_have_attribute("type", "password")
+
+            await toggle("login-password", "Tampilkan password", "Sembunyikan password")
+            release = asyncio.Event()
+
+            async def offline(route):
+                await release.wait()
+                await route.abort()
+
+            await page.route("**/auth/login", offline)
+            await page.fill("#login-name", "ritmada")
+            await page.fill("#login-password", first)
+            submit = page.locator("#login .action")
+            await submit.click()
+            await expect(submit).to_be_disabled()
+            await expect(submit).to_have_text("Memproses...")
+            release.set()
+            alert = page.locator("#toast-message")
+            await expect(alert).to_contain_text("Server tidak bisa dihubungi")
+            await expect(alert).to_be_in_viewport(ratio=1)
+            await expect(submit).to_be_enabled()
+            await expect(alert).to_have_attribute("role", "alert")
+            await page.get_by_role("button", name="Tutup notifikasi").click()
+            await expect(page.locator("#toast")).to_be_hidden()
+            await page.unroute("**/auth/login")
+
+            async def login(password):
+                await page.fill("#login-name", "ritmada")
+                await page.fill("#login-password", password)
+                async with page.expect_response("**/auth/login") as response:
+                    await page.click("#login .action")
+                return (await response.value).status
+
+            async def save(password, current=None, confirm=None):
+                if current:
+                    await page.fill("#current-password", current)
+                await page.fill("#new-password", password)
+                await page.fill("#confirm-password", confirm or password)
+                await page.click("#password-form .action")
+
+            async def check_storage():
+                self.assertTrue(await page.evaluate("""values => {
+                    const stored = JSON.stringify([sessionStorage, localStorage, location.href])
+                    return !values.some(value => stored.includes(value)) && localStorage.length === 0
+                }""", [first, second]))
+
+            self.assertEqual(await login(first), 401)
+            await expect(page.locator("#toast-message")).to_have_text("Nama pemain atau password salah.")
+            response = await page.request.post(api + "/auth/code", data={"steam_id": player_id})
+            await page.goto(origin + "/id/account/#code=" + (await response.json())["code"])
+            await expect(page.locator("#password-title")).to_have_text("Buat password")
+            await expect(page.locator("#current-password")).to_be_hidden()
+            self.assertTrue(await page.evaluate("document.documentElement.scrollWidth <= innerWidth"))
+            await toggle("new-password", "Tampilkan password baru", "Sembunyikan password baru")
+            await toggle("confirm-password", "Tampilkan konfirmasi password baru", "Sembunyikan konfirmasi password baru")
+            await save(first[:7])
+            await expect(page.locator("#toast-message")).to_contain_text("8–128")
+            await expect(page.locator("#toast-message")).to_be_in_viewport(ratio=1)
+            await expect(page.locator("#new-password")).to_have_attribute("aria-invalid", "true")
+            await save(first, confirm=second)
+            await expect(page.locator("#confirm-password")).to_have_attribute("aria-invalid", "true")
+            await expect(page.locator("#toast-message")).to_contain_text("tidak cocok")
+            await page.route("**/me/password", lambda r: r.fulfill(
+                status=403, json={"ok": False, "error": {"code": "PASSWORD_SETUP_REQUIRES_LAUNCHER"}}
+            ))
+            await save(first)
+            await expect(page.locator("#toast-message")).to_contain_text("Setelan → Profil")
+            await page.unroute("**/me/password")
+            await page.route("**/me/password", lambda r: r.fulfill(status=429, json={"ok": False}))
+            await save(first)
+            await expect(page.locator("#toast-message")).to_contain_text("15 menit")
+            await page.unroute("**/me/password")
+            await save(first)
+            await expect(page.locator("#toast-message")).to_contain_text("berhasil dibuat")
+            await expect(page.locator("#password-title")).to_have_text("Ganti password")
+            await check_storage()
+            await page.reload()
+            await expect(page.locator("#current-password")).to_be_visible()
+            await page.set_viewport_size({"width": 1440, "height": 900})
+            async with page.expect_response("**/auth/logout"):
+                await page.click("#logout")
+            await page.goto(origin + "/account/")
+            self.assertEqual(await login(first), 200)
+            await expect(page.locator("#password-title")).to_have_text("Change password")
+            await expect(page.locator("#toast-message")).to_contain_text("successfully")
+            await toggle("current-password", "Show current password", "Hide current password")
+            await save(second, current=second)
+            await expect(page.locator("#toast-message")).to_contain_text("incorrect")
+            await expect(page.locator("#player")).to_be_visible()
+            self.assertTrue(await page.evaluate(
+                """Array.from(document.querySelectorAll('input[type=password]')).every(input => !input.value)"""
+            ))
+            await save(second, current=first)
+            await expect(page.locator("#toast-message")).to_contain_text("Password changed")
+            self.assertEqual(await page.evaluate("sessionStorage.length"), 0)
+            self.assertEqual(await login(first), 401)
+            self.assertEqual(await login(second), 200)
+            await expect(page.locator("#name")).to_be_visible()
+            await check_storage()
+            await page.click("#logout")
+            await page.route("**/auth/login", lambda r: r.fulfill(
+                status=429, headers={"Retry-After": "42", "Access-Control-Expose-Headers": "Retry-After"}, json={"ok": False}
+            ))
+            self.assertEqual(await login(second), 429)
+            await expect(page.locator("#toast [role=timer]")).to_have_text("0:42")
+            await expect(page.locator("#toast [role=timer]")).to_have_text("0:41")
+            await page.keyboard.press("Escape")
+            await expect(page.locator("#toast")).to_be_hidden()
+            await browser.close()
+
+    async def test_handoff(self):
+        origin, api = self.serve_site()
 
         # Only the temporary database owned by ServerTestCase is used.
         player_id = "76561197960267366"
@@ -60,10 +203,17 @@ class AccountTest(ServerTestCase):
                 await expect(page.locator("#recent")).to_contain_text("2 : 1")
                 await page.fill("#name", "⚽")
                 await page.click("#rename button")
-                await expect(page.locator("#result")).not_to_be_empty()
+                await expect(page.locator("#toast")).to_have_attribute("data-kind", "error")
+                self.assertTrue(await page.evaluate("""() => {
+                    const box = document.querySelector('#toast').getBoundingClientRect()
+                    return box.top > document.querySelector('header').getBoundingClientRect().bottom &&
+                        box.left > innerWidth - box.right &&
+                        innerWidth - box.right >= 12 && innerWidth - box.right <= 28
+                }"""))
                 await page.fill("#name", name)
                 await page.click("#rename button")
                 await expect(page.locator("#player-name")).to_have_text(name)
+                await expect(page.locator("#toast")).to_have_attribute("data-kind", "success")
                 await page.click(".language")
                 await expect(page.locator("#name")).to_have_value(name)
                 async with page.expect_response("**/auth/logout") as logout:
@@ -75,7 +225,7 @@ class AccountTest(ServerTestCase):
                     await page.goto(link)
                 self.assertEqual((await replay.value).status, 401)
                 await expect(page.locator("#entry")).to_be_visible()
-                await expect(page.locator("#notice")).to_have_text(
+                await expect(page.locator("#toast-message")).to_have_text(
                     "Buka lagi dari launcher" if route.startswith("/id/") else "Open again from the launcher"
                 )
 
@@ -105,7 +255,12 @@ class AccountTest(ServerTestCase):
 
                 await page.route("**/auth/exchange", interrupt)
                 await change_hash("intercepted")
-                await expect(page.locator("#notice")).to_have_text("Coba lagi sebentar")
+                expected = {
+                    429: "Terlalu banyak percobaan. Coba lagi dalam 1 menit.",
+                    503: "Server tidak tersedia. Coba lagi sebentar.",
+                    None: "Server tidak bisa dihubungi. Coba lagi sebentar.",
+                }[status]
+                await expect(page.locator("#toast-message")).to_have_text(expected)
                 self.assertTrue(await page.evaluate(
                     "!!window.originalSession && window.originalSession === sessionStorage.getItem('revived.session')"
                 ))
@@ -118,7 +273,7 @@ class AccountTest(ServerTestCase):
             await page.route("**/me/name", lambda r: r.fulfill(status=401, json={"ok": False}))
             await page.fill("#name", "NewName")
             await page.click("#rename button")
-            await expect(page.locator("#notice")).to_have_text("Buka lagi dari launcher")
+            await expect(page.locator("#toast-message")).to_have_text("Sesi berakhir. Silakan masuk lagi.")
             self.assertEqual(await page.evaluate("sessionStorage.length"), 0)
             await expect(page.locator("#entry")).to_be_visible()
             await change_hash(await mint("76561197960267639"))
@@ -126,13 +281,15 @@ class AccountTest(ServerTestCase):
             self.assertEqual(len(exchanges), 6)
             await page.route("**/me/profile", lambda r: r.fulfill(status=429, json={"ok": False}))
             await page.reload()
-            await expect(page.locator("#notice")).to_have_text("Coba lagi sebentar")
+            await expect(page.locator("#notice")).to_contain_text("Terlalu banyak percobaan")
             await page.unroute("**/me/profile")
             await page.clock.install()
             await page.reload()
             await expect(page.locator("#name")).to_have_value("RivalFC")
             await page.clock.fast_forward(3_601_000)
-            await expect(page.locator("#notice")).to_have_text("Buka lagi dari launcher")
+            await page.clock.fast_forward(10_000)
+            await expect(page.locator("#toast")).to_be_visible()
+            await expect(page.locator("#toast-message")).to_have_text("Sesi berakhir. Silakan masuk lagi.")
             self.assertEqual(await page.evaluate("sessionStorage.length"), 0)
             await browser.close()
 

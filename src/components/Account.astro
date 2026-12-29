@@ -1,4 +1,5 @@
 ---
+import PasswordField from './PasswordField.astro'
 import { path, type Lang } from '../lib/routes'
 interface Props { lang:Lang }
 const { lang } = Astro.props
@@ -22,14 +23,22 @@ const metrics = [
       <button id="logout" hidden>{t('Sign out','Keluar')}</button>
     </div>
     <section id="entry" hidden>
-      <div>
+      <aside>
         <div class="kicker">{t('Player access','Akses pemain')}</div>
-        <h2>{t('Sign in via','Masuk lewat')} <em>Revived Connect</em></h2>
-        <p>{t('Stay signed in to PES 2018. In the latest version of Revived Connect, open ', 'Tetap login di PES 2018. Di Revived Connect versi terbaru, buka ')}<strong>{t('Settings → Profile ↗','Setelan → Profil ↗')}</strong>.</p>
-        <a class="more" href={path(lang,'guide')+'#link-account'}>{t('Link account','Hubungkan akun')} →</a>
-        <a href={path(lang,'download')} class="action">{t('Download launcher','Unduh launcher')} ↓</a>
+        <h2>{t('Sign in','Masuk')}</h2>
+        <form id="login" autocomplete="off" method="post" novalidate>
+          <label for="login-name">{t('Player name','Nama pemain')}</label>
+          <input id="login-name" required spellcheck="false" autocapitalize="none"/>
+          <PasswordField lang={lang} id="login-password" label="Password"/>
+          <button type="submit" class="action">{t('Sign in','Masuk')} →</button>
+          <a class="more" href={path(lang,'guide')+'#link-account'}>{t("Don't have a password yet?",'Belum punya password?')}</a>
+        </form>
+      </aside>
+      <div class="launcher-tip">
+        <div class="kicker">Revived Connect</div>
+        <h3>{t('First time here?','Pertama kali masuk?')}</h3>
+        <p>{t('Stay signed in to PES 2018. In the latest launcher, open ', 'Tetap login di PES 2018. Di launcher versi terbaru, buka ')}<strong>{t('Settings → Profile ↗','Setelan → Profil ↗')}</strong>{t('. When your account opens, select Create password.', '. Saat halaman akun terbuka, pilih Buat password.')}</p>
       </div>
-      <a class="screen" href={'/media/settings-'+lang+'.png'}><img src={'/media/settings-'+lang+'.png'} width="1100" height="670" alt={t('Profile in launcher settings','Profil di Setelan launcher')}/></a>
     </section>
     <div id="player" hidden>
       <aside>
@@ -41,12 +50,11 @@ const metrics = [
             ['point',t('Points','Poin')],['manner',t('Sportsmanship','Sportivitas')],['club','myClub']
           ].map(([key,label])=><div><dt>{label}</dt><dd id={key}></dd></div>)}
         </dl>
-        <form id="rename" hidden>
+        <form id="rename" hidden novalidate>
           <label for="name">{t('Change player name','Ganti nama pemain')}</label>
-          <input id="name" autocomplete="off" spellcheck="false" aria-describedby="rule result" required/>
+          <input id="name" autocomplete="off" spellcheck="false" aria-describedby="rule" required/>
           <small id="rule">{t('1–16 characters. Use basic Latin letters, numbers or Latin-1 symbols.', '1–16 karakter. Gunakan huruf Latin, angka, atau simbol Latin-1.')}</small>
-          <button class="action">{t('Save name','Simpan nama')}</button>
-          <div role="status" id="result"></div>
+          <button type="submit" class="action">{t('Save name','Simpan nama')}</button>
         </form>
       </aside>
       <section>
@@ -55,6 +63,20 @@ const metrics = [
         <dl class="metrics">
           {metrics.map(([key,label])=><div><dt>{label}</dt><dd id={key}>—</dd></div>)}
         </dl>
+        <form id="password-form" hidden autocomplete="off" method="post" novalidate>
+          <h3 id="password-title"></h3>
+          <div id="current-row" hidden>
+            <PasswordField lang={lang} id="current-password" label={t('Current password','Password saat ini')}/>
+          </div>
+          <div class="password-pair">
+            <PasswordField lang={lang} id="new-password" label={t('New password','Password baru')}/>
+            <PasswordField lang={lang} id="confirm-password" label={t('Confirm new password','Konfirmasi password baru')}/>
+          </div>
+          <small id="password-rule">{t('Use 8–128 characters without control characters.', 'Gunakan 8–128 karakter tanpa karakter kontrol.')}
+            <span id="session-rule"></span>
+          </small>
+          <button type="submit" class="action"></button>
+        </form>
         <h3>{t('Recent matches','Laga terbaru')}</h3>
         <div id="recent" aria-live="polite"></div>
       </section>
@@ -80,8 +102,13 @@ const metrics = [
   }
   .session-bar button { color:var(--lime); background:none; padding:9px 0; white-space:nowrap }
   #entry,#player { display:grid; grid-template-columns:minmax(0,38fr) minmax(0,56fr); gap:6%; padding:clamp(38px,5vw,86px) 0; align-items:start }
-  #entry { align-items:center }
-  #entry .more { display:block; width:fit-content; margin-bottom:24px }
+  #entry { align-items:center; grid-template-columns:minmax(0,46fr) minmax(0,48fr) }
+  #entry .more { display:block; width:fit-content; margin-top:18px }
+  .launcher-tip { max-width:48ch }
+  #password-form { margin-top:42px }
+  .password-pair { display:grid; grid-template-columns:1fr 1fr; gap:16px }
+  .account :global(input[aria-invalid=true]) { border-color:#ff897e; outline-color:#ff897e }
+  @media(max-width:1050px) { .password-pair { grid-template-columns:1fr; gap:0 } }
   #player aside { padding:clamp(20px,2.5vw,45px) }
   #player h2#player-name { text-transform:none; color:var(--lime); font-size:clamp(34px,3vw,54px) }
   #profile div { flex-wrap:wrap; padding:10px 0 }
@@ -92,7 +119,6 @@ const metrics = [
   button:disabled { opacity:.65; cursor:wait }
   input { display:block; width:100%; padding:13px; margin:10px 0; background:#091118; border:1px solid #728490; color:white; font:inherit }
   small { color:var(--muted); display:block; margin-bottom:18px }
-  #result:not(:empty) { margin-top:12px }
   .metrics { display:grid; grid-template-columns:repeat(4,1fr); gap:3px; margin:32px 0 40px }
   .metrics div { display:flex; flex-direction:column-reverse; justify-content:flex-end; background:#142532; padding:clamp(12px,1.4vw,26px) }
   .metrics dd { font:italic 800 42px 'Barlow Condensed',sans-serif; color:var(--lime) }

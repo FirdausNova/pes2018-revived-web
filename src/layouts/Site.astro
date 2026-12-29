@@ -6,6 +6,7 @@ import '../styles/site.css'
 import '../styles/home.css'
 import '../styles/inside.css'
 import '../styles/motion.css'
+import Toast from '../components/Toast.astro'
 import {routes, labels, path, type Page, type Lang} from '../lib/routes'
 interface Props { lang: Lang; page: Page }
 const { lang, page } = Astro.props
@@ -47,6 +48,7 @@ const languageLabel = id ? 'ID · Ganti ke bahasa Inggris' : 'EN · Switch to In
       {lang.toUpperCase()}
     </a>
   </div></header>
+  <Toast lang={lang}/>
   <main><slot/></main>
   <footer class="wrap">PES 2018 Revived <span> / </span> {id ? 'Proyek penggemar tidak resmi.' : 'Unofficial fan project.'}
     <a href="/photos.txt">{id ? 'Kredit foto' : 'Photo credits'}</a>
