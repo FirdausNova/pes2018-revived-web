@@ -207,7 +207,8 @@ class AccountTest(ServerTestCase):
                 self.assertTrue(await page.evaluate("""() => {
                     const box = document.querySelector('#toast').getBoundingClientRect()
                     return box.top > document.querySelector('header').getBoundingClientRect().bottom &&
-                        box.left >= 0 && box.right <= innerWidth
+                        box.left > innerWidth - box.right &&
+                        innerWidth - box.right >= 12 && innerWidth - box.right <= 28
                 }"""))
                 await page.fill("#name", name)
                 await page.click("#rename button")

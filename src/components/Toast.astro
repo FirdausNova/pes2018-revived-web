@@ -18,8 +18,9 @@ const id = Astro.props.lang === 'id'
 <style>
   #toast {
     --accent:#ff897e;
-    position:fixed; z-index:9; inset:calc(var(--nav-height) + 14px) 0 auto;
-    width:min(440px,94vw); margin:auto; padding:14px 8px 14px 20px;
+    position:fixed; z-index:9; top:calc(var(--nav-height) + 14px);
+    right:max(clamp(12px,2vw,28px),env(safe-area-inset-right));
+    width:min(390px,86vw); padding:14px 8px 14px 20px;
     display:grid; grid-template-columns:auto 1fr auto; gap:12px; align-items:center;
     border:1px solid #ffffff30; background:#0d202ef5; backdrop-filter:blur(14px);
     box-shadow:0 10px 34px #0007; overflow:hidden; line-height:1.35;

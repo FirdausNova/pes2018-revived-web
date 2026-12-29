@@ -23,7 +23,8 @@ const text = (id:string,value:unknown) => {
 function keepVisible(input:HTMLInputElement) {
   const banner = el('toast')
   if (banner.hidden) return
-  const top = input.getBoundingClientRect().top
+  const {top,right} = input.getBoundingClientRect()
+  if (right <= banner.offsetLeft) return
   const safeTop = banner.offsetTop + banner.offsetHeight + 36
   if (top < safeTop) window.scrollBy({top:top-safeTop})
 }
