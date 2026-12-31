@@ -1,3 +1,4 @@
+import { mountAvatar, avatarError } from './avatar'
 import { toast, clearToast } from './toast'
 import { apiBase } from './api'
 
@@ -73,11 +74,16 @@ function message(error:unknown) {
       return wait===1 ? t('Too many attempts. Try again in 1 second.','Terlalu banyak percobaan. Coba lagi dalam 1 detik.')
         : t('Too many attempts. Try again in '+wait+' seconds.','Terlalu banyak percobaan. Coba lagi dalam '+wait+' detik.')
     // Cross-origin responses may not expose Retry-After. Use the documented window.
-    return ['auth/login','me/password','me/name'].includes(error.path)
+    return ['auth/login','me/password','me/name','me/avatar'].includes(error.path)
       ? t('Too many attempts. Wait up to 15 minutes before trying again.','Terlalu banyak percobaan. Tunggu hingga 15 menit sebelum mencoba lagi.')
       : t('Too many attempts. Try again in 1 minute.','Terlalu banyak percobaan. Coba lagi dalam 1 menit.')
   }
   if (error.status===401) return sessionExpired
+  if (error.path==='me/avatar') {
+    const detail = avatarError(error.code)
+    if (detail) return detail
+    if (error.status===405) return t('This server does not support this photo action.','Server ini belum mendukung tindakan tersebut untuk foto profil.')
+  }
   if (error.code==='PASSWORD_SETUP_REQUIRES_LAUNCHER') return t('Open Settings → Profile in Revived Connect to create your first password.','Buka Setelan → Profil di Revived Connect untuk membuat password pertama.')
   if (error.code==='HTTPS_REQUIRED') return t('Open this site over HTTPS to continue.','Buka situs ini lewat HTTPS untuk melanjutkan.')
   if (error.code==='ORIGIN_NOT_ALLOWED') return t('The server blocked this site. Contact the server admin.','Server menolak alamat situs ini. Hubungi admin server.')
@@ -122,7 +128,10 @@ function showStats(data:{ overall?:Record<string,unknown>; recent_matches?:unkno
   if (fragment.childElementCount) list.replaceChildren(fragment)
 }
 
+let disposeAvatar:(()=>void)|undefined
 function resetPlayer() {
+  disposeAvatar?.()
+  disposeAvatar = undefined
   const passwordForm = el('password-form') as HTMLFormElement
   passwordForm.hidden = true
   passwordForm.onsubmit = null
@@ -180,11 +189,11 @@ async function account(signal:AbortSignal, loginCode?:string, credentials?:Crede
   }
   async function request(path:string,method='GET',body?:object) {
     const headers = new Headers()
-    if (body) headers.set('Content-Type','application/json')
+    if (body) headers.set('Content-Type',body instanceof Blob ? body.type : 'application/json')
     if (session) headers.set('Authorization','Bearer '+session.token)
     const timeout = AbortSignal.timeout(10000)
     const response = await fetch(new URL(path,base),{
-      method,headers,body:JSON.stringify(body),cache:'no-store',credentials:'omit',
+      method,headers,body:body instanceof Blob ? body : JSON.stringify(body),cache:'no-store',credentials:'omit',
       redirect:'error',referrerPolicy:'no-referrer',
       signal:path==='auth/logout' ? timeout : AbortSignal.any([signal,timeout]),
       keepalive:path==='auth/logout'
@@ -264,6 +273,13 @@ async function account(signal:AbortSignal, loginCode?:string, credentials?:Crede
   }
 
   const p = profile.value.profile
+  disposeAvatar = mountAvatar({
+    base,admin:p.role==='admin',url:p.avatar_url,report,
+    async save(photo) {
+      const result = await request('me/avatar',photo ? 'POST' : 'DELETE',photo)
+      return photo ? result.avatar.url : null
+    }
+  })
   if (typeof p.has_password==='boolean') {
     const editor = el('password-form') as HTMLFormElement
     const save = editor.querySelector<HTMLButtonElement>('button[type=submit]')!

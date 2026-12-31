@@ -1,4 +1,5 @@
 ---
+import Avatar from './Avatar.astro'
 import PasswordField from './PasswordField.astro'
 import { path, type Lang } from '../lib/routes'
 interface Props { lang:Lang }
@@ -44,6 +45,7 @@ const metrics = [
       <aside>
         <div class="kicker">{t('Player profile','Profil pemain')}</div>
         <h2 id="player-name"></h2>
+        <Avatar lang={lang}/>
         <dl id="profile">
           {[
             ['player-id',t('Player ID','ID Pemain')],['division',t('Division','Divisi')],['rating','Rating'],

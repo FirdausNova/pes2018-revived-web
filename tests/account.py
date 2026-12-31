@@ -33,6 +33,108 @@ class AccountTest(ServerTestCase):
         self.cfg.web_cors_origins = [origin]
         return origin, api
 
+    async def test_avatar(self):
+        import base64
+        from tests.test_profile_avatar import _make_gif
+
+        self.cfg.avatars_dir = str(Path(self._tmp.name) / "avatars")
+        origin, api = self.serve_site()
+        player_id = "76561197960267366"
+        user = self.db.get_or_create_account("110000100000666", steam_id=player_id)
+        self.db.create_player(user, "Nova")
+        async with async_playwright() as pw:
+            browser = await pw.chromium.launch(channel=os.getenv("TEST_BROWSER", "msedge"))
+            page = await browser.new_page(reduced_motion="reduce", viewport={"width": 360, "height": 740})
+            await page.route("**/config.json", lambda r: r.fulfill(json={"apiBaseUrl": api}))
+            response = await page.request.post(api + "/auth/code", data={"steam_id": player_id})
+            await page.goto(origin + "/id/account/#code=" + (await response.json())["code"])
+            await expect(page.locator("#avatar-pick")).to_be_visible()
+            await expect(page.locator("#avatar-delete")).to_be_hidden()
+            self.assertTrue(await page.evaluate("document.documentElement.scrollWidth <= innerWidth"))
+            photo = page.locator("#avatar img")
+            alert = page.locator("#toast-message")
+
+            async def choose(data, kind):
+                await page.set_input_files("#avatar input", {
+                    "name": "sample." + kind, "mimeType": "image/" + kind, "buffer": data
+                })
+
+            async def upload():
+                async with page.expect_response("**/me/avatar") as result:
+                    await page.click("#avatar-save")
+                return await result.value
+
+            gif = _make_gif(frames=2, comment=b"keep original")
+            await choose(gif, "png")
+            await expect(alert).to_contain_text("Hanya admin")
+            await expect(page.locator("#avatar-save")).to_be_hidden()
+            await choose(b"not an image", "jpeg")
+            await expect(alert).to_contain_text("Pilih PNG")
+            for kind in ("png", "jpeg"):
+                encoded = await page.evaluate("""kind => {
+                    const c = document.createElement('canvas')
+                    c.width = 800
+                    c.height = 400
+                    const ctx = c.getContext('2d')
+                    ctx.fillStyle = 'lime'
+                    ctx.fillRect(0,0,800,400)
+                    ctx.fillStyle = 'red'
+                    ctx.fillRect(200,0,200,400)
+                    ctx.fillStyle = 'blue'
+                    ctx.fillRect(400,0,200,400)
+                    return c.toDataURL('image/'+kind).split(',')[1]
+                }""", kind)
+                data = base64.b64decode(encoded)
+                if kind == "jpeg":
+                    # EXIF orientation 6 rotates the red left half to the top.
+                    exif = bytes.fromhex("ffe1002245786966000049492a0008000000010012010300010000000600000000000000")
+                    data = data[:2] + exif + data[2:]
+                await choose(data, kind)
+                await expect(page.locator("#avatar-save")).to_be_visible()
+                self.assertTrue(await photo.evaluate("""async (img,kind) => {
+                    await img.decode()
+                    const ctx = document.createElement('canvas').getContext('2d')
+                    ctx.drawImage(img,0,0,100,100)
+                    const pixel = (x,y)=>ctx.getImageData(x,y,1,1).data
+                    return img.naturalWidth===512 && img.naturalHeight===512 &&
+                        pixel(5,5)[0]>240 && pixel(95,95)[2]>240 &&
+                        pixel(95,5)[kind==='jpeg' ? 0 : 2]>240
+                }""", kind))
+                result = await upload()
+                self.assertEqual(result.status, 200)
+                meta = (await result.json())["avatar"]
+                self.assertEqual((meta["width"],meta["height"]), (512,512))
+                await expect(alert).to_contain_text("diperbarui")
+                await page.reload()
+                await expect(photo).to_be_visible()
+                await photo.evaluate("img=>img.decode()")
+                await choose(data, kind)
+                await page.click("#avatar-cancel")
+                await expect(photo).to_have_attribute("src", api + "/assets/avatar/" + meta["url"].split("/")[-1])
+
+            self.db.admin_set_account_role(user, "admin")
+            await page.set_viewport_size({"width": 1440, "height": 900})
+            await page.goto(origin + "/account/")
+            await expect(page.locator("#avatar-gif")).to_be_visible()
+            await choose(_make_gif(frames=61), "gif")
+            self.assertEqual((await upload()).status, 400)
+            await expect(alert).to_contain_text("60 frames")
+            await page.click("#avatar-cancel")
+            await choose(gif, "gif")
+            result = await upload()
+            self.assertEqual(result.request.post_data_buffer, gif)
+            self.assertEqual(result.status, 200)
+            await expect(alert).to_contain_text("updated")
+            page.once("dialog", lambda dialog: dialog.accept())
+            await page.click("#avatar-delete")
+            await expect(alert).to_contain_text("removed")
+            await page.reload()
+            await expect(page.locator("#avatar-pick")).to_be_visible()
+            await expect(photo).to_be_hidden()
+            await expect(page.locator("#avatar-delete")).to_be_hidden()
+            await browser.close()
+
+
     async def test_password(self):
         origin, api = self.serve_site()
         player_id = "76561197960267366"
