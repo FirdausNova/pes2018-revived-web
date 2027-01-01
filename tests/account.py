@@ -33,6 +33,121 @@ class AccountTest(ServerTestCase):
         self.cfg.web_cors_origins = [origin]
         return origin, api
 
+    async def test_avatar(self):
+        import base64
+        from tests.test_profile_avatar import _make_gif
+
+        self.cfg.avatars_dir = str(Path(self._tmp.name) / "avatars")
+        origin, api = self.serve_site()
+        player_id = "76561197960267366"
+        user = self.db.get_or_create_account("110000100000666", steam_id=player_id)
+        self.db.create_player(user, "Nova")
+        async with async_playwright() as pw:
+            browser = await pw.chromium.launch(channel=os.getenv("TEST_BROWSER", "msedge"))
+            page = await browser.new_page(reduced_motion="reduce", viewport={"width": 360, "height": 740})
+            await page.route("**/config.json", lambda r: r.fulfill(json={"apiBaseUrl": api}))
+            response = await page.request.post(api + "/auth/code", data={"steam_id": player_id})
+            await page.goto(origin + "/id/account/#code=" + (await response.json())["code"])
+            await page.click("#avatar-open")
+            await expect(page.locator("#avatar-pick")).to_be_visible()
+            await expect(page.locator("#avatar-delete")).to_be_hidden()
+            self.assertTrue(await page.evaluate("document.documentElement.scrollWidth <= innerWidth"))
+            photo = page.locator("#avatar dialog img")
+            alert = page.locator("#toast-message")
+
+            async def choose(data, kind):
+                await page.set_input_files("#avatar input", {
+                    "name": "sample." + kind, "mimeType": "image/" + kind, "buffer": data
+                })
+
+            async def upload():
+                async with page.expect_response("**/me/avatar") as result:
+                    await page.click("#avatar-save")
+                return await result.value
+
+            gif = _make_gif(frames=2, comment=b"keep original")
+            await choose(gif, "png")
+            await expect(alert).to_contain_text("Hanya admin")
+            await expect(page.locator("#avatar-save")).to_be_hidden()
+            await choose(b"not an image", "jpeg")
+            await expect(alert).to_contain_text("Pilih PNG")
+            for kind in ("png", "jpeg"):
+                encoded = await page.evaluate("""kind => {
+                    const c = document.createElement('canvas')
+                    c.width = 800
+                    c.height = 400
+                    const ctx = c.getContext('2d')
+                    ctx.fillStyle = 'lime'
+                    ctx.fillRect(0,0,800,400)
+                    ctx.fillStyle = 'red'
+                    ctx.fillRect(200,0,200,400)
+                    ctx.fillStyle = 'blue'
+                    ctx.fillRect(400,0,200,400)
+                    return c.toDataURL('image/'+kind).split(',')[1]
+                }""", kind)
+                data = base64.b64decode(encoded)
+                if kind == "jpeg":
+                    # EXIF orientation 6 rotates the red left half to the top.
+                    exif = bytes.fromhex("ffe1002245786966000049492a0008000000010012010300010000000600000000000000")
+                    data = data[:2] + exif + data[2:]
+                await choose(data, kind)
+                await expect(page.locator("#avatar-save")).to_be_visible()
+                self.assertTrue(await photo.evaluate("""async (img,kind) => {
+                    await img.decode()
+                    const ctx = document.createElement('canvas').getContext('2d')
+                    ctx.drawImage(img,0,0,100,100)
+                    const pixel = (x,y)=>ctx.getImageData(x,y,1,1).data
+                    return img.naturalWidth===512 && img.naturalHeight===512 &&
+                        pixel(5,5)[0]>240 && pixel(95,95)[2]>240 &&
+                        pixel(95,5)[kind==='jpeg' ? 0 : 2]>240
+                }""", kind))
+                result = await upload()
+                self.assertEqual(result.status, 200)
+                meta = (await result.json())["avatar"]
+                self.assertEqual((meta["width"],meta["height"]), (512,512))
+                await expect(alert).to_contain_text("diperbarui")
+                await page.reload()
+                await expect(page.locator("#avatar-open img")).to_be_visible()
+                await page.click("#avatar-open")
+                await expect(photo).to_be_visible()
+                await photo.evaluate("img=>img.decode()")
+                await choose(data, kind)
+                await page.click("#avatar-cancel")
+                await expect(photo).to_have_attribute("src", api + "/assets/avatar/" + meta["url"].split("/")[-1])
+
+            self.db.admin_set_account_role(user, "admin")
+            await page.set_viewport_size({"width": 1440, "height": 900})
+            await page.goto(origin + "/account/")
+            await page.click("#tab-overview")
+            await page.keyboard.press("ArrowRight")
+            await expect(page.locator("#tab-edit")).to_be_focused()
+            await page.click("#edit-avatar")
+            await expect(page.locator("#avatar-gif")).to_be_visible()
+            await page.keyboard.press("Escape")
+            await expect(page.locator("#avatar dialog")).to_be_hidden()
+            await expect(page.locator("#edit-avatar")).to_be_focused()
+            await page.click("#edit-avatar")
+            await choose(_make_gif(frames=61), "gif")
+            self.assertEqual((await upload()).status, 400)
+            await expect(alert).to_contain_text("60 frames")
+            await page.click("#avatar-cancel")
+            await choose(gif, "gif")
+            result = await upload()
+            self.assertEqual(result.request.post_data_buffer, gif)
+            self.assertEqual(result.status, 200)
+            await expect(alert).to_contain_text("updated")
+            await page.click("#avatar-open")
+            page.once("dialog", lambda dialog: dialog.accept())
+            await page.click("#avatar-delete")
+            await expect(alert).to_contain_text("removed")
+            await page.reload()
+            await page.click("#avatar-open")
+            await expect(page.locator("#avatar-pick")).to_be_visible()
+            await expect(photo).to_be_hidden()
+            await expect(page.locator("#avatar-delete")).to_be_hidden()
+            await browser.close()
+
+
     async def test_password(self):
         origin, api = self.serve_site()
         player_id = "76561197960267366"
@@ -110,6 +225,7 @@ class AccountTest(ServerTestCase):
             await expect(page.locator("#toast-message")).to_have_text("Nama pemain atau password salah.")
             response = await page.request.post(api + "/auth/code", data={"steam_id": player_id})
             await page.goto(origin + "/id/account/#code=" + (await response.json())["code"])
+            await page.click("#tab-security")
             await expect(page.locator("#password-title")).to_have_text("Buat password")
             await expect(page.locator("#current-password")).to_be_hidden()
             self.assertTrue(await page.evaluate("document.documentElement.scrollWidth <= innerWidth"))
@@ -137,12 +253,14 @@ class AccountTest(ServerTestCase):
             await expect(page.locator("#password-title")).to_have_text("Ganti password")
             await check_storage()
             await page.reload()
+            await page.click("#tab-security")
             await expect(page.locator("#current-password")).to_be_visible()
             await page.set_viewport_size({"width": 1440, "height": 900})
             async with page.expect_response("**/auth/logout"):
                 await page.click("#logout")
             await page.goto(origin + "/account/")
             self.assertEqual(await login(first), 200)
+            await page.click("#tab-security")
             await expect(page.locator("#password-title")).to_have_text("Change password")
             await expect(page.locator("#toast-message")).to_contain_text("successfully")
             await toggle("current-password", "Show current password", "Hide current password")
@@ -157,7 +275,7 @@ class AccountTest(ServerTestCase):
             self.assertEqual(await page.evaluate("sessionStorage.length"), 0)
             self.assertEqual(await login(first), 401)
             self.assertEqual(await login(second), 200)
-            await expect(page.locator("#name")).to_be_visible()
+            await expect(page.locator("#player-name")).to_be_visible()
             await check_storage()
             await page.click("#logout")
             await page.route("**/auth/login", lambda r: r.fulfill(
@@ -198,9 +316,11 @@ class AccountTest(ServerTestCase):
                 await page.set_viewport_size({"width": width, "height": 900})
                 link = origin + route + "#code=" + await mint()
                 await page.goto(link)
-                await expect(page.locator("#name")).to_be_visible()
+                await expect(page.locator("#player-name")).to_be_visible()
                 self.assertFalse(await page.evaluate("Boolean(location.hash)"))
                 await expect(page.locator("#recent")).to_contain_text("2 : 1")
+                await page.click("#edit-link")
+                await expect(page.locator("#tab-edit")).to_have_attribute("aria-selected","true")
                 await page.fill("#name", "⚽")
                 await page.click("#rename button")
                 await expect(page.locator("#toast")).to_have_attribute("data-kind", "error")
@@ -243,7 +363,7 @@ class AccountTest(ServerTestCase):
                 self.assertTrue(await page.evaluate("window.sameDocument === true"))
 
             await change_hash(await mint())
-            await expect(page.locator("#name")).to_be_visible()
+            await expect(page.locator("#player-name")).to_be_visible()
             self.assertEqual(len(exchanges), 1)
             await page.evaluate("window.originalSession = sessionStorage.getItem('revived.session')")
             for status in [429, 503, None]:
@@ -271,6 +391,7 @@ class AccountTest(ServerTestCase):
             await expect(page.locator("#name")).to_have_value("RivalFC")
             self.assertEqual(len(exchanges), 5)
             await page.route("**/me/name", lambda r: r.fulfill(status=401, json={"ok": False}))
+            await page.click("#tab-edit")
             await page.fill("#name", "NewName")
             await page.click("#rename button")
             await expect(page.locator("#toast-message")).to_have_text("Sesi berakhir. Silakan masuk lagi.")
