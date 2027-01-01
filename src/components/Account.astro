@@ -42,31 +42,53 @@ const metrics = [
       </div>
     </section>
     <div id="player" hidden>
+      <div role="tablist" aria-label={t('My Account','Akun Saya')}>
+        {[
+          ['overview',t('Overview','Ringkasan')],
+          ['edit',t('Edit profile','Edit profil')],
+          ['security',t('Security','Keamanan')]
+        ].map(([key,label],index)=>
+          <button role="tab" id={'tab-'+key} aria-controls={key} aria-selected={index===0} tabindex={index===0?0:-1}>{label}</button>)}
+      </div>
       <aside>
         <div class="kicker">{t('Player profile','Profil pemain')}</div>
-        <h2 id="player-name"></h2>
-        <Avatar lang={lang}/>
+        <div class="identity">
+          <Avatar lang={lang}/>
+          <div>
+            <h2 id="player-name"></h2>
+            <div id="identity-id">{t('Player ID','ID Pemain')} <span id="player-id"></span></div>
+          </div>
+        </div>
         <dl id="profile">
+          <div class="rank"><dt>{t('Division','Divisi')}</dt><dd id="division"></dd></div>
+          <div class="rank"><dt>Rating</dt><dd id="rating"></dd></div>
           {[
-            ['player-id',t('Player ID','ID Pemain')],['division',t('Division','Divisi')],['rating','Rating'],
             ['point',t('Points','Poin')],['manner',t('Sportsmanship','Sportivitas')],['club','myClub']
           ].map(([key,label])=><div><dt>{label}</dt><dd id={key}></dd></div>)}
         </dl>
+        <button id="edit-link">{t('Edit profile','Edit profil')} ↗</button>
+      </aside>
+      <section role="tabpanel" id="overview" aria-labelledby="tab-overview" tabindex="0">
+        <h2>{t('Match','Statistik')} <em>{t('stats','laga')}</em></h2>
+        <dl class="metrics">
+          {metrics.map(([key,label])=><div><dt>{label}</dt><dd id={key}>—</dd></div>)}
+        </dl>
+        <h3>{t('Recent matches','Laga terbaru')}</h3>
+        <div id="recent" aria-live="polite"></div>
+      </section>
+      <section role="tabpanel" id="edit" aria-labelledby="tab-edit" hidden>
+        <h2>Edit <em>{t('profile','profil')}</em></h2>
+        <button id="edit-avatar" aria-haspopup="dialog">{t('Change profile picture','Ubah foto profil')} ↗</button>
         <form id="rename" hidden novalidate>
           <label for="name">{t('Change player name','Ganti nama pemain')}</label>
           <input id="name" autocomplete="off" spellcheck="false" aria-describedby="rule" required/>
           <small id="rule">{t('1–16 characters. Use basic Latin letters, numbers or Latin-1 symbols.', '1–16 karakter. Gunakan huruf Latin, angka, atau simbol Latin-1.')}</small>
           <button type="submit" class="action">{t('Save name','Simpan nama')}</button>
         </form>
-      </aside>
-      <section>
-        <div class="kicker">PES 2018</div>
-        <h2>{t('Match','Statistik')} <em>{t('stats','laga')}</em></h2>
-        <dl class="metrics">
-          {metrics.map(([key,label])=><div><dt>{label}</dt><dd id={key}>—</dd></div>)}
-        </dl>
+      </section>
+      <section role="tabpanel" id="security" aria-labelledby="tab-security" hidden>
         <form id="password-form" hidden autocomplete="off" method="post" novalidate>
-          <h3 id="password-title"></h3>
+          <h2 id="password-title"></h2>
           <div id="current-row" hidden>
             <PasswordField lang={lang} id="current-password" label={t('Current password','Password saat ini')}/>
           </div>
@@ -75,12 +97,10 @@ const metrics = [
             <PasswordField lang={lang} id="confirm-password" label={t('Confirm new password','Konfirmasi password baru')}/>
           </div>
           <small id="password-rule">{t('Use 8–128 characters without control characters.', 'Gunakan 8–128 karakter tanpa karakter kontrol.')}
-            <span id="session-rule"></span>
+            <br/><span id="session-rule"></span>
           </small>
           <button type="submit" class="action"></button>
         </form>
-        <h3>{t('Recent matches','Laga terbaru')}</h3>
-        <div id="recent" aria-live="polite"></div>
       </section>
     </div>
   </div>
@@ -107,13 +127,42 @@ const metrics = [
   #entry { align-items:center; grid-template-columns:minmax(0,46fr) minmax(0,48fr) }
   #entry .more { display:block; width:fit-content; margin-top:18px }
   .launcher-tip { max-width:48ch }
-  #password-form { margin-top:42px }
+  #password-form { margin:0 }
   .password-pair { display:grid; grid-template-columns:1fr 1fr; gap:16px }
   .account :global(input[aria-invalid=true]) { border-color:#ff897e; outline-color:#ff897e }
   @media(max-width:1050px) { .password-pair { grid-template-columns:1fr; gap:0 } }
-  #player aside { padding:clamp(20px,2.5vw,45px) }
-  #player h2#player-name { text-transform:none; color:var(--lime); font-size:clamp(34px,3vw,54px) }
-  #profile div { flex-wrap:wrap; padding:10px 0 }
+  #player { gap:32px 4%; padding:0 0 60px; grid-template-columns:minmax(0,39fr) minmax(0,57fr) }
+  [role=tablist] { display:flex; grid-column:1/-1; gap:4px; margin-top:16px; scroll-margin-top:16px }
+  [role=tab] {
+    min-width:0; font:italic 800 clamp(17px,1.6vw,23px) 'Barlow Condensed',sans-serif;
+    text-transform:uppercase; padding:12px 30px; background:#203543; color:#eaf2f5;
+    clip-path:polygon(12px 0,100% 0,calc(100% - 12px) 100%,0 100%);
+  }
+  [role=tab]:hover { background:#334c5b }
+  [role=tab][aria-selected=true] { background:var(--lime); color:var(--ink) }
+  [role=tab]:focus-visible { box-shadow:inset 0 -4px #56baff }
+  [role=tabpanel] h2 { margin:0 0 22px; line-height:1.05 }
+  #player aside { padding:clamp(20px,2.3vw,38px); background:linear-gradient(118deg,#1b3547,#10202c 78%) }
+  .identity { display:flex; gap:clamp(14px,1.45vw,24px); align-items:center; margin-block:24px }
+  .identity > div { min-width:0 }
+  #player h2#player-name { text-transform:none; color:var(--lime); margin:0 0 8px; font-size:clamp(34px,3.6vw,56px); line-height:1 }
+  #identity-id { color:var(--muted); font-size:14px }
+  #player-id { color:white; display:inline-block; max-width:100%; overflow-wrap:anywhere }
+  #profile { display:grid; grid-template-columns:1fr 1fr; margin:0 }
+  #profile div { grid-column:1/-1; flex-wrap:wrap; padding:11px 0; color:var(--muted) }
+  #profile dd { color:white; font-weight:700 }
+  #profile .rank { grid-column:auto; background:#09151f88; padding:10px 16px; gap:2px 8px }
+  #profile .rank:first-child { border-right:2px solid #ffffff1f }
+  .rank dd { font:italic 800 28px 'Barlow Condensed',sans-serif }
+  #edit-link,#edit-avatar { background:none; color:var(--lime); padding:12px 0; min-height:44px }
+  #edit-link { margin-top:10px; padding-bottom:0 }
+  #edit-link:hover,#edit-avatar:hover { color:white }
+  #player:has(#edit:not([hidden])) #edit-link { display:none }
+  #edit-avatar { border-block:1px solid #ffffff30; width:100%; text-align:left }
+  @media(prefers-reduced-motion:no-preference) {
+    [role=tabpanel] { animation:account-in .2s ease-out }
+    @keyframes account-in { from { opacity:0; transform:translateY(5px) } }
+  }
   dd { margin:0; overflow-wrap:anywhere }
   form { margin-top:28px }
   label,button { font:700 17px Barlow,sans-serif }
@@ -121,12 +170,23 @@ const metrics = [
   button:disabled { opacity:.65; cursor:wait }
   input { display:block; width:100%; padding:13px; margin:10px 0; background:#091118; border:1px solid #728490; color:white; font:inherit }
   small { color:var(--muted); display:block; margin-bottom:18px }
-  .metrics { display:grid; grid-template-columns:repeat(4,1fr); gap:3px; margin:32px 0 40px }
+  .metrics { display:grid; grid-template-columns:repeat(4,1fr); gap:3px; margin:0 0 32px }
   .metrics div { display:flex; flex-direction:column-reverse; justify-content:flex-end; background:#142532; padding:clamp(12px,1.4vw,26px) }
   .metrics dd { font:italic 800 42px 'Barlow Condensed',sans-serif; color:var(--lime) }
   h3 { font-size:24px; border-bottom:2px solid var(--lime); padding-bottom:12px }
   #recent { overflow-wrap:anywhere }
   #recent :global(strong) { color:var(--lime); white-space:nowrap; font-size:21px }
   @media(max-width:1050px) { .metrics { grid-template-columns:1fr 1fr } }
-  @media(max-width:820px) { #entry,#player { grid-template-columns:100%; gap:40px } }
+  @media(max-width:820px) {
+    #entry,#player { grid-template-columns:100%; gap:22px }
+    [role=tablist] { gap:1px }
+    [role=tab] { flex:1; padding:12px 6px; font-size:clamp(15px,4.3vw,20px) }
+    #player:has(#security:not([hidden])) aside,
+    #player:has(#edit:not([hidden])) #profile { display:none }
+    .identity { margin:16px 0 }
+    .account .banner { padding:104px 0 24px }
+    .account h1 em { display:inline }
+    .account .session-bar { padding:6px 0 }
+    .metrics div { padding:10px 14px }
+  }
 </style>

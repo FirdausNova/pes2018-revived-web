@@ -64,7 +64,13 @@ type Options = {
 
 export function mountAvatar({base,admin,url,save,report}:Options) {
   const root = document.querySelector<HTMLElement>('#avatar')!
-  const image = root.querySelector('img')!
+  const dialog = root.querySelector('dialog')!
+  const card = root.querySelector<HTMLImageElement>('#avatar-open img')!
+  const image = dialog.querySelector('img')!
+  const open = root.querySelector<HTMLButtonElement>('#avatar-open')!
+  const edit = document.getElementById('edit-avatar')!
+  const close = root.querySelector<HTMLButtonElement>('#avatar-close')!
+  const notification = document.getElementById('toast')!
   const input = root.querySelector('input')!
   const pick = root.querySelector<HTMLButtonElement>('#avatar-pick')!
   const upload = root.querySelector<HTMLButtonElement>('#avatar-save')!
@@ -83,13 +89,16 @@ export function mountAvatar({base,admin,url,save,report}:Options) {
   input.accept = admin ? 'image/png,image/jpeg,image/gif' : 'image/png,image/jpeg'
 
   function busy(value:boolean) {
-    root.querySelectorAll('button').forEach(button=>button.disabled=value)
+    for (const button of [pick,upload,cancel,remove,close]) button.disabled=value
     status.textContent = value ? t('Processing...','Memproses...') : ''
   }
   function render(photo?:Blob) {
     if (preview) URL.revokeObjectURL(preview)
     pending = photo
     preview = photo ? URL.createObjectURL(photo) : ''
+    card.hidden = !saved
+    if (saved) card.src = saved
+    else card.removeAttribute('src')
     const src = preview || saved
     image.hidden = !src
     if (src) image.src = src
@@ -100,11 +109,30 @@ export function mountAvatar({base,admin,url,save,report}:Options) {
     busy(false)
     if (photo) status.textContent = t('Preview · Not uploaded yet','Pratinjau · Belum diunggah')
   }
+  card.onerror = ()=>{ card.hidden = true }
   image.onerror = ()=>{
     image.hidden = true
     status.textContent = t('Photo could not be displayed.','Foto tidak bisa ditampilkan.')
   }
   render()
+  // A modal dialog makes the rest of the document inert, including the global alert.
+  function dismiss() {
+    clearToast()
+    document.body.insertBefore(notification,document.querySelector('main'))
+    dialog.close()
+    render()
+  }
+  open.onclick = edit.onclick = ()=>{
+    clearToast()
+    dialog.append(notification)
+    dialog.showModal()
+    pick.focus()
+  }
+  close.onclick = dismiss
+  dialog.oncancel = event=>{
+    event.preventDefault()
+    if (!close.disabled) dismiss()
+  }
   pick.onclick = ()=>input.click()
   input.onchange = async ()=>{
     const file = input.files?.[0]
@@ -131,8 +159,7 @@ export function mountAvatar({base,admin,url,save,report}:Options) {
       const path = await save(photo)
       if (disposed) return
       saved = asset(path)
-      render()
-      pick.focus({preventScroll:true})
+      dismiss()
       toast(photo ? t('Profile picture updated.','Foto profil diperbarui.') : t('Profile picture removed.','Foto profil dihapus.'),{kind:'success'})
     } catch (error) {
       if (disposed) return
@@ -147,6 +174,8 @@ export function mountAvatar({base,admin,url,save,report}:Options) {
   }
   return ()=>{
     disposed = true
+    if (dialog.open) dismiss()
+    open.onclick = edit.onclick = close.onclick = dialog.oncancel = card.onerror = null
     image.onerror = input.onchange = pick.onclick = cancel.onclick = upload.onclick = remove.onclick = null
     root.hidden = true
     saved = ''

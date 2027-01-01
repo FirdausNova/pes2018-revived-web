@@ -150,7 +150,7 @@ function resetPlayer() {
   form.onsubmit = null
   form.reset()
   busy(form,false)
-  document.querySelectorAll('#player dd, #player-name, #recent').forEach(node=>{
+  document.querySelectorAll('#player dd, #player-name, #player-id, #recent').forEach(node=>{
     node.textContent = node.tagName==='DD' ? '—' : ''
   })
 }
@@ -260,6 +260,8 @@ async function account(signal:AbortSignal, loginCode?:string, credentials?:Crede
   const [profile,stats] = await Promise.allSettled([request('me/profile'),request('me/stats')])
   if (!session || signal.aborted) return
   el('player').hidden = false
+  el('tab-edit').hidden = el('tab-security').hidden = el('edit-link').hidden = el('identity-id').hidden = true
+  selectTab(el('tab-overview'))
   const failure = [profile,stats].find(result=>result.status==='rejected')
   if (failure?.status==='rejected') report(failure.reason)
   else if (signingIn) toast(t('Signed in successfully.','Berhasil masuk.'),{kind:'success'})
@@ -273,6 +275,8 @@ async function account(signal:AbortSignal, loginCode?:string, credentials?:Crede
   }
 
   const p = profile.value.profile
+  el('tab-edit').hidden = el('edit-link').hidden = el('identity-id').hidden = false
+  el('tab-security').hidden = typeof p.has_password!=='boolean'
   disposeAvatar = mountAvatar({
     base,admin:p.role==='admin',url:p.avatar_url,report,
     async save(photo) {
@@ -362,7 +366,36 @@ async function account(signal:AbortSignal, loginCode?:string, credentials?:Crede
   }
 }
 
+function selectTab(active:HTMLElement) {
+  document.querySelectorAll<HTMLElement>('#player [role=tab]').forEach(tab=>{
+    const selected = tab===active
+    tab.setAttribute('aria-selected',String(selected))
+    tab.tabIndex = selected ? 0 : -1
+    el(tab.getAttribute('aria-controls')!).hidden = !selected
+  })
+}
+
 if (document.querySelector('.account')) {
+  const tabs = Array.from(document.querySelectorAll<HTMLButtonElement>('#player [role=tab]'))
+  for (const tab of tabs) {
+    tab.onclick = ()=>selectTab(tab)
+    tab.onkeydown = event=>{
+      const visible = tabs.filter(item=>!item.hidden)
+      const index = visible.indexOf(tab)
+      const keys:Record<string,number> = {ArrowLeft:index-1,ArrowRight:index+1,Home:0,End:visible.length-1}
+      if (!Object.hasOwn(keys,event.key)) return
+      event.preventDefault()
+      const target = visible[(keys[event.key]+visible.length)%visible.length]
+      selectTab(target)
+      target.focus()
+    }
+  }
+  el('edit-link').onclick = ()=>{
+    const tab = el('tab-edit')
+    selectTab(tab)
+    tab.focus({preventScroll:true})
+    tab.parentElement!.scrollIntoView({block:'start'})
+  }
   let current:AbortController|undefined
   const login = el('login') as HTMLFormElement
   document.querySelectorAll<HTMLButtonElement>('.account button[data-show]').forEach(button=>{
